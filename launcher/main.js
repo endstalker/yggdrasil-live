@@ -1,7 +1,7 @@
-document.addEventListener("contextmenu", e => e.preventDefault());
-document.addEventListener("selectstart", e => {
-  if (!["INPUT", "TEXTAREA"].includes(e.target.tagName) && !e.target.closest("[data-tauri-drag-region]")) {
-    e.preventDefault();
+document.addEventListener("mousedown", e => {
+  const bar = e.target.closest("header, .topbar, [data-tauri-drag-region]");
+  if (bar && !e.target.closest("button, input") && window.__TAURI__?.window) {
+    window.__TAURI__.window.getCurrentWindow().startDragging();
   }
 });
 const GH_URL = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "manifest.json"].join("/");
