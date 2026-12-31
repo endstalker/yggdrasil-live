@@ -1,0 +1,81 @@
+const GH_URL = "https://" + ["raw", "githubusercontent", "com"].join(".") + "/endstalker/yggdrasil-live/main/manifest.json";
+const $ = id => document.getElementById(id);
+const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+const AVATARS = {};
+
+function makeAvatars() {
+  const cfg = { sylvari: ["#10b981", "#042f2e", "#064e3b", "#6ee7b7"], ignis: ["#ea580c", "#270c02", "#431407", "#fdba74"], undinen: ["#0284c7", "#082f49", "#0c4a6e", "#bae6fd"], umbra: ["#7e22ce", "#1e0536", "#3b0764", "#e9d5ff"] };
+  Object.entries(cfg).forEach(([k, [c1, c2, hood, eye]]) => {
+    const c = mk("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
+    const gr = g.createRadialGradient(64, 44, 8, 64, 64, 64); gr.addColorStop(0, c1); gr.addColorStop(1, c2);
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = hood; g.strokeStyle = "#e5b84b"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(22, 128); g.quadraticCurveTo(64, 72, 106, 128); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(64, 20); g.quadraticCurveTo(96, 38, 90, 78); g.lineTo(64, 88); g.lineTo(38, 78); g.quadraticCurveTo(32, 38, 64, 20); g.fill(); g.stroke();
+    g.fillStyle = "#06080c"; g.beginPath(); g.ellipse(64, 58, 18, 21, 0, 0, 7); g.fill();
+    g.fillStyle = eye; g.beginPath(); g.moveTo(49, 53); g.lineTo(59, 56); g.lineTo(50, 58); g.moveTo(79, 53); g.lineTo(69, 56); g.lineTo(78, 58); g.fill();
+    AVATARS[k] = c.toDataURL();
+  });
+}
+
+function setAv(key) {
+  const k = key || localStorage.getItem("yg_av") || "sylvari";
+  localStorage.setItem("yg_av", k);
+  if ($("my-avatar")) $("my-avatar").style.backgroundImage = "url('" + AVATARS[k] + "')";
+  document.querySelectorAll(".av-pick").forEach(b => { b.style.backgroundImage = "url('" + AVATARS[b.dataset.av] + "')"; b.classList.toggle("active", b.dataset.av === k); });
+}
+
+document.querySelectorAll(".av-pick").forEach(b => b.onclick = () => setAv(b.dataset.av));
+document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".nav-btn").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + b.dataset.tab));
+});
+if ($("all-updates-btn")) $("all-updates-btn").onclick = () => document.querySelector('[data-tab="patchschmiede"]').click();
+document.querySelectorAll(".r-btn").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".r-btn").forEach(x => x.classList.remove("active")); b.classList.add("active"); document.body.className = "theme-" + b.dataset.realm;
+});
+if ($("toggle-friends")) $("toggle-friends").onclick = () => $("sidebar").classList.toggle("collapsed");
+if ($("win-min")) $("win-min").onclick = () => window.__TAURI__ && window.__TAURI__.window.getCurrentWindow().minimize();
+if ($("win-close")) $("win-close").onclick = () => window.__TAURI__ && window.__TAURI__.window.getCurrentWindow().close();
+if ($("btn-settings")) $("btn-settings").onclick = () => showModal("EINSTELLUNGEN", "SYSTEM • V0.1.2", "Spielepfad: C:\\Spiele\\ProjektYggdrasil\\Yggdrasil.exe | Region: Europa");
+if ($("modal-close")) $("modal-close").onclick = () => $("modal").classList.add("hidden");
+function showModal(t, d, b) { $("m-title").textContent = t; $("m-date").textContent = d; $("m-body").textContent = b; $("modal").classList.remove("hidden"); }
+
+const fallback = {
+  latestVersion: "0.1.2",
+  hero: { tag: "LIVE-EVENT • CHRONIK 0.1.2", title: "DIE KATAKOMBEN VON WURZELHEIM", desc: "Entzünde deine Fackel, schmiede deinen ersten zerbeulten Harnisch und stelle dich dem Knochenweber.", date: "31. Dez 2026", fullArticle: "Ab sofort können Abenteurer im Startdorf Wurzelheim den ersten Dungeon betreten." },
+  announcements: [
+    { date: "31. Dez 2026", title: "Das Handwerk ruft: Lederrüstungssets live!", summary: "Lederverarbeiter können ab sofort Rüstungs-Kits herstellen (+5 Rüstung).", fullArticle: "Das Einfache Lederrüstungsset gewährt +5 Rüstung." },
+    { date: "24. Dez 2026", title: "Völker-Vorstellung: Die Umbra im Dämmermoor", summary: "Ein erster Blick auf das Schattenvolk und ihr Startdorf Nachtschatten.", fullArticle: "Tief im Dämmermoor liegt das versteckte Dorf Nachtschatten." }
+  ],
+  completedUpdates: [{ version: "v0.1.2", changes: [{ type: "NEU", text: "Startrezepte & Lederrüstungsset (+5 Rüstung)." }, { type: "BALANCE", text: "Hit-to-Learn: Feuerball gibt nur XP bei Treffer." }] }],
+  upcomingUpdates: [{ status: "In Arbeit", title: "Helme & Schulter-Slots", desc: "Ab Skill-Stufe 15+." }, { status: "Geplant", title: "Endgame-Raid: Wurzeln von Yggdrasil", desc: "8–12 Spieler Raid." }]
+};
+
+async function loadNews() {
+  let d = fallback;
+  try { const r = await fetch(GH_URL + "?t=" + Date.now()); if (r.ok) d = await r.json(); } catch (e) {}
+  $("ver-text").textContent = "Chronik v" + d.latestVersion + " • Europa";
+  $("hero-tag").textContent = d.hero.tag; $("hero-title").textContent = d.hero.title; $("hero-desc").textContent = d.hero.desc;
+  $("hero-btn").onclick = () => showModal(d.hero.title, d.hero.date, d.hero.fullArticle);
+  const nl = $("news-list"); nl.replaceChildren();
+  d.announcements.forEach(n => {
+    const c = mk("div", "news-card"); const top = mk("div"); top.append(mk("h3", "", n.title), mk("p", "", n.summary));
+    c.append(top, mk("small", "", "◆ " + n.date + " • Lesen")); c.onclick = () => showModal(n.title, n.date, n.fullArticle); nl.appendChild(c);
+  });
+  const addF = (el, t, txt) => { const div = mk("div", "feed-item"); div.append(mk("b", "", "[" + t + "]"), document.createTextNode(txt)); el.appendChild(div); };
+  $("quick-list").replaceChildren(); $("done-list").replaceChildren(); $("plan-list").replaceChildren();
+  d.completedUpdates.forEach(p => p.changes.forEach(c => { addF($("quick-list"), c.type, c.text); addF($("done-list"), c.type, c.text); }));
+  d.upcomingUpdates.forEach(u => { addF($("quick-list"), "GEPLANT", u.title); addF($("plan-list"), u.status.toUpperCase(), u.title + " – " + u.desc); });
+}
+
+const cvs = $("particles"), ctx = cvs.getContext("2d");
+const pts = Array.from({ length: 40 }, () => ({ x: Math.random() * 1280, y: Math.random() * 720, r: Math.random() * 2 + 0.5, s: Math.random() * 0.4 + 0.1 }));
+function loop() {
+  cvs.width = window.innerWidth; cvs.height = window.innerHeight; ctx.clearRect(0, 0, cvs.width, cvs.height);
+  ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#e5b84b";
+  pts.forEach(p => { p.y -= p.s; if (p.y < 0) p.y = cvs.height; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); });
+  requestAnimationFrame(loop);
+}
+
+makeAvatars(); setAv(); loadNews(); loop();
