@@ -24,10 +24,10 @@ const unreadFrom = new Set();
 const AVATARS = {};
 
 function makeAvatars() {
-  AVATARS.sylvari = "./assets/Sylvari.png";
-  AVATARS.ignis   = "./assets/Ignis.png";
-  AVATARS.undinen = "./assets/Undinen.png";
-  AVATARS.umbra   = "./assets/Umbra.png";
+  AVATARS.sylvari = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "launcher", "assets/"].join("/") + "Sylvari.png";
+  AVATARS.ignis   = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "launcher", "assets/"].join("/") + "Ignis.png";
+  AVATARS.undinen = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "launcher", "assets/"].join("/") + "Undinen.png";
+  AVATARS.umbra   = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "launcher", "assets/"].join("/") + "Umbra.png";
 }
 
 function setAv(key) {
