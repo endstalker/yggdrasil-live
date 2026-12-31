@@ -1,7 +1,7 @@
 {
   "serverStatus": "online",
   "latestVersion": "1.2.1",
-  "heroBackground": "https://github.com/endstalker/yggdrasil-live/blob/main/YGGDRASIL_Launcher_Background_2560x1440.png",
+  "heroBackground": "https://github.com/endstalker/yggdrasil-live/raw/main/YGGDRASIL_Launcher_Background_2560x1440.png",
   "hero": {
     "tag": "LIVE-EVENT • CHRONIK 0.1.2",
     "title": "DIE KATAKOMBEN VON WURZELHEIM",
