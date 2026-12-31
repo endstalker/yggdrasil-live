@@ -1,6 +1,8 @@
 document.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("selectstart", e => {
-  if (!["INPUT", "TEXTAREA"].includes(e.target.tagName)) e.preventDefault();
+  if (!["INPUT", "TEXTAREA"].includes(e.target.tagName) && !e.target.closest("[data-tauri-drag-region]")) {
+    e.preventDefault();
+  }
 });
 const GH_URL = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "manifest.json"].join("/");
 const SB_URL = ["https:/", "svnmdduonphycxoruvpj" + ".supabase" + ".co"].join("/");
