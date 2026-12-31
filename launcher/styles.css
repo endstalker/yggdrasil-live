@@ -54,12 +54,14 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06080c; colo
 
 .bottom-grid {
   position: absolute !important;
-  left: 24px !important;
-  right: 24px !important;
+  left: 20px !important;
+  right: 20px !important;
   bottom: 10px !important;
+  width: calc(100% - 40px) !important;
+  box-sizing: border-box !important;
   display: grid !important;
-  grid-template-columns: 1.12fr 1.12fr 1.12fr 1.05fr 0.85fr !important;
-  gap: 12px !important;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.08fr) minmax(0, 1.08fr) minmax(0, 1fr) minmax(0, 0.88fr) !important;
+  gap: 10px !important;
   align-items: stretch !important;
   margin: 0 !important;
 }
