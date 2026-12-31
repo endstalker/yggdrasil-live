@@ -241,9 +241,10 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06080c; colo
 .bottom-grid {
   position: absolute !important;
   left: 18px !important;
-  right: 34px !important;
+  right: auto !important;
   bottom: 10px !important;
-  width: calc(100% - 52px) !important;
+  width: calc(100% - 48px) !important;
+  max-width: calc(100% - 48px) !important;
   box-sizing: border-box !important;
   display: grid !important;
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
