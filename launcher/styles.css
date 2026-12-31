@@ -246,3 +246,69 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06080c; colo
   align-items: stretch !important;
   margin: 0 !important;
 }
+/* === FINAL-LAYOUT-FIX === */
+.r-btn, div:has(> .r-btn), #btn-logout { display: none !important; }
+
+.stage {
+  position: relative !important;
+}
+
+.bottom-grid {
+  position: absolute !important;
+  left: 18px !important;
+  right: 34px !important;
+  bottom: 10px !important;
+  width: calc(100% - 52px) !important;
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  align-items: stretch !important;
+  margin: 0 !important;
+}
+
+.bottom-grid .news-card,
+.bottom-grid .card-box {
+  padding: 12px 14px !important;
+  min-width: 0 !important;
+  height: 152px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  overflow: hidden !important;
+}
+
+.bottom-grid .news-card h3 {
+  font-size: 13.5px !important;
+  line-height: 1.28 !important;
+  margin-bottom: 5px !important;
+  color: #ffe082 !important;
+}
+
+.bottom-grid .news-card p {
+  font-size: 11.5px !important;
+  line-height: 1.38 !important;
+  color: #cbd5e1 !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bottom-grid .scroll-list {
+  width: 100% !important;
+  max-height: 110px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding-right: 4px !important;
+  box-sizing: border-box !important;
+}
+
+.bottom-grid .feed-item,
+.bottom-grid .feed-item * {
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
