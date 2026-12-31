@@ -51,21 +51,19 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06080c; colo
 .stage {
   position: relative !important;
 }
-
 .bottom-grid {
   position: absolute !important;
-  left: 20px !important;
-  right: 20px !important;
+  left: 18px !important;
+  right: 26px !important;
   bottom: 10px !important;
-  width: calc(100% - 40px) !important;
+  width: calc(100% - 44px) !important;
   box-sizing: border-box !important;
   display: grid !important;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.08fr) minmax(0, 1.08fr) minmax(0, 1fr) minmax(0, 0.88fr) !important;
-  gap: 10px !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 8px !important;
   align-items: stretch !important;
   margin: 0 !important;
 }
-
 .box-head { display: flex; justify-content: space-between; align-items: center; font-family: Georgia, serif; font-size: 12px; font-weight: 700; color: var(--gold-b); margin-bottom: 10px; }
 .link-btn { background: none; border: none; color: var(--accent); font-size: 11px; font-weight: 600; cursor: pointer; }
 .scroll-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
