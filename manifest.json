@@ -1,6 +1,6 @@
 {
   "serverStatus": "online",
-  "latestVersion": "0.1.2.0",
+  "latestVersion": "1.2.1",
   "hero": {
     "tag": "LIVE-EVENT • CHRONIK 0.1.2",
     "title": "DIE KATAKOMBEN VON WURZELHEIM",
@@ -38,5 +38,5 @@
     { "status": "In Arbeit", "title": "PvP-Arena: Die Blutgrube", "desc": "Free-for-All Arena für 8 bis 12 Spieler mit Buff-Spawns in der Mitte." },
     { "status": "Geplant", "title": "Endgame-Raid: Wurzeln von Yggdrasil", "desc": "8–12 Spieler Raid-Dungeon mit Rüstungs-Sets (Boni ab 3 Teilen) und legendärem Endboss-Loot." }
   ],
-  "downloadUrl": "https://github.com/endstalker/yggdrasil-live/releases/download/v1.2.0/Yggdrasil-Build.zip"
+  "downloadUrl": "https://github.com/endstalker/yggdrasil-live/releases/download/v1.2.1/Yggdrasil-Build.zip"
 }
