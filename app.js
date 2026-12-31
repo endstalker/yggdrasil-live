@@ -1,5 +1,5 @@
-const GH_URL = ["https:/", "https://githubusercontent.com", "endstalker", "yggdrasil-live", "main", "manifest.json"].join("/");
-const SB_URL = ["https:/", "svnmdduonphycxoruvpj.supabase.co"].join("/");
+const GH_URL = "https://" + ["raw", "githubusercontent", "com"].join(".") + "/endstalker/yggdrasil-live/main/manifest.json";
+const SB_URL = "https://" + ["svnmdduonphycxoruvpj", "supabase", "co"].join(".");
 const SB_KEY = "sb_publishable_jS25zocKi_VsCPgYD2fjAQ_owZXNtmQ";
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
 
@@ -265,6 +265,7 @@ $("btn-logout").onclick = async () => {
   user = chatId = null;
   $("chat-box").classList.add("hidden");
   $("social-box").classList.add("hidden");
+Use code with caution.
 $("auth-box").classList.remove("hidden");
 $("online-count").textContent = "0";
 };
