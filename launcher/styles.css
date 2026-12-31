@@ -228,10 +228,15 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06080c; colo
 /* === FINAL-LAYOUT-FIX === */
 .r-btn, div:has(> .r-btn), #btn-logout { display: none !important; }
 
-.stage {
+.body-wrap, .stage {
+  height: 100% !important;
+  min-height: 0 !important;
   display: flex !important;
   flex-direction: column !important;
-  padding-bottom: 8px !important;
+}
+
+.body-wrap {
+  flex-direction: row !important;
 }
 
 #tab-chroniken.active {
@@ -240,6 +245,8 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06080c; colo
   justify-content: space-between !important;
   flex: 1 !important;
   height: 100% !important;
+  padding-bottom: 0 !important;
+  margin-bottom: -8px !important;
 }
 
 .bottom-grid {
