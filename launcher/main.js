@@ -858,7 +858,7 @@ pane.appendChild(top);
   // Abmelden-Button unten im Einstellungsfenster anzeigen (wenn eingeloggt)
   if (typeof user !== "undefined" && user) {
     const foot = document.createElement("div");
-    foot.style.cssText = "margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:flex-end;";
+    foot.style.cssText = "margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:center;";
     const outBtn = document.createElement("button");
     outBtn.textContent = "🚪 " + t.logout;
     outBtn.style.cssText = "padding:7px 16px;border-radius:6px;background:rgba(153,27,27,0.45);border:1px solid rgba(239,68,68,0.7);color:#fca5a5;font-weight:700;font-size:12px;cursor:pointer;";
