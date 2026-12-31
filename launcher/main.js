@@ -855,17 +855,35 @@ setTimeout(renderSettingsContent, 50);
 }));
 pane.appendChild(top);
 }
-shell.append(nav, pane);
-body.appendChild(shell);
+  // Abmelden-Button unten im Einstellungsfenster anzeigen (wenn eingeloggt)
+  if (typeof user !== "undefined" && user) {
+    const foot = document.createElement("div");
+    foot.style.cssText = "margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:flex-end;";
+    const outBtn = document.createElement("button");
+    outBtn.textContent = "🚪 " + t.logout;
+    outBtn.style.cssText = "padding:7px 16px;border-radius:6px;background:rgba(153,27,27,0.45);border:1px solid rgba(239,68,68,0.7);color:#fca5a5;font-weight:700;font-size:12px;cursor:pointer;";
+    outBtn.onclick = () => {
+      if ($("modal")) $("modal").classList.add("hidden");
+      if ($("btn-logout")) $("btn-logout").click();
+    };
+    foot.appendChild(outBtn);
+    pane.appendChild(foot);
+  }
+
+  shell.append(nav, pane);
+  body.appendChild(shell);
 }
+
 if ($("btn-settings")) {
-$("btn-settings").onclick = () => {
-settingsTab = "general";
-showModal(I18N[curLang].setTitle, "YGGDRASIL LAUNCHER • V1.2.1", "");
-renderSettingsContent();
-};
+  $("btn-settings").onclick = () => {
+    settingsTab = "general";
+    showModal(I18N[curLang].setTitle, "YGGDRASIL LAUNCHER • V1.2.1", "");
+    renderSettingsContent();
+  };
 }
+
 applyLauncherLang(curLang);
+
 
 function applyRealmTheme(realm) {
   const r = realm || localStorage.getItem("yg_realm") || "sylvari";
