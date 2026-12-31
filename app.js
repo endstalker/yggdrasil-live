@@ -13,6 +13,7 @@ const mk = (tag, cls, txt) => {
 
 let user = null;
 let chatId = null;
+let unreadFrom = new Set();
 const AVATARS = {};
 
 function makeAvatars() {
@@ -120,9 +121,17 @@ document.querySelectorAll(".r-btn").forEach(b => b.onclick = () => {
 });
 
 $("toggle-friends").onclick = () => $("sidebar").classList.toggle("collapsed");
-$("btn-settings").onclick = () => showModal("LAUNCHER-EINSTELLUNGEN", "SYSTEM • VERSION 0.1.2", "Spielepfad: C:\\Spiele\\ProjektYggdrasil\\Yggdrasil.exe | Auto-Updates: Aktiviert | Server-Region: Europa (Frankfurt)");
 $("win-min").onclick = () => window.__TAURI__ && window.__TAURI__.window.getCurrentWindow().minimize();
 $("win-close").onclick = () => window.__TAURI__ && window.__TAURI__.window.getCurrentWindow().close();
+
+$("btn-settings").onclick = () => {
+  const region = localStorage.getItem("yg_region") || "Europa (Frankfurt)";
+  showModal(
+    "LAUNCHER-EINSTELLUNGEN",
+    "SYSTEM • AUTO-UPDATER AKTIV",
+    "Installationspfad: C:\\Spiele\\ProjektYggdrasil\\Yggdrasil.exe\nAktive Region: " + region + "\nWeb-Sync: Verbunden mit GitHub & Supabase."
+  );
+};
 
 $("st-trigger").onclick = e => {
   e.stopPropagation();
@@ -147,7 +156,7 @@ const fallback = {
     title: "DIE KATAKOMBEN VON WURZELHEIM",
     desc: "Entzünde deine Fackel, schmiede deinen ersten zerbeulten Harnisch und stelle dich dem Knochenweber.",
     date: "31. Dez 2026",
-    fullArticle: "Ab sofort können Abenteurer im Startdorf Wurzelheim den ersten düsteren Dungeon betreten."
+    fullArticle: "Ab sofort können Abenteurer im Startdorf Wurzelheim den ersten düsteren Dungeon betreten. Achte auf deine Fackel-Reichweite und sammle Erze für deine erste Rüstung!"
   },
   announcements: [
     { date: "31. Dez 2026", title: "Das Handwerk ruft: Lederrüstungssets live!", summary: "Lederverarbeiter können ab sofort Rüstungs-Kits herstellen (+5 Rüstung).", fullArticle: "Das Einfache Lederrüstungsset gewährt dauerhaft +5 Rüstung auf jedes Rüstungsteil." },
@@ -204,9 +213,40 @@ async function loadNews() {
     addF($("plan-list"), u.status.toUpperCase(), u.title + " – " + u.desc);
   });
 
-  $("play-btn").onclick = () => {
-    $("prog-label").textContent = "✦ Beschwöre Welt von Yggdrasil... (Spielstart bereit)";
-    $("prog-label").style.color = "#ffe082";
+  // Animierte Spielstart-Sequenz
+  let launching = false;
+  $("play-btn").onclick = async () => {
+    if (launching) return;
+    launching = true;
+    const btn = $("play-btn");
+    const lbl = $("prog-label");
+    const pct = $("prog-pct");
+    const fill = $("prog-fill");
+
+    btn.style.opacity = "0.7";
+    lbl.style.color = "#ffe082";
+    lbl.textContent = "✦ Prüfe Spiel-Dateien des Weltenbaums...";
+    fill.style.width = "35%";
+    pct.textContent = "35%";
+
+    if (user && sb) {
+      await sb.from("profiles").update({ status: "online", activity: "In Yggdrasil" }).eq("id", user.id);
+      $("st-label").textContent = "In Yggdrasil";
+    }
+
+    setTimeout(() => {
+      lbl.textContent = "✦ Beschwöre Welt von Yggdrasil...";
+      fill.style.width = "80%";
+      pct.textContent = "80%";
+    }, 650);
+
+    setTimeout(() => {
+      lbl.textContent = "✦ Bereit! (Unreal Engine Client wird verknüpft)";
+      fill.style.width = "100%";
+      pct.textContent = "100%";
+      btn.style.opacity = "1";
+      launching = false;
+    }, 1500);
   };
 }
 
@@ -233,39 +273,38 @@ $("btn-register").onclick = async () => {
   if (data.user) {
     const { error: pe } = await sb.from("profiles").insert({ id: data.user.id, username: name, status: "online", activity: "Online" });
     if (pe) {
-      $("auth-msg").style.color = "#f87171";
-      return ($("auth-msg").textContent = pe.message);
-    }
-    user = data.user;
-    openSocial();
-  }
-};
-
-$("btn-login").onclick = async () => {
-  const email = $("auth-email").value.trim();
-  const pass = $("auth-pass").value.trim();
-  if (!sb || !email || !pass) return ($("auth-msg").textContent = "E-Mail & Passwort eingeben.");
-  $("auth-msg").style.color = "#ffe082";
-  $("auth-msg").textContent = "Verbinde...";
-  const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
-  if (error) {
-    $("auth-msg").style.color = "#f87171";
-    return ($("auth-msg").textContent = error.message);
-  }
-  user = data.user;
-  await sb.from("profiles").update({ status: "online", activity: "Online" }).eq("id", user.id);
-  openSocial();
-};
-
-$("btn-logout").onclick = async () => {
-  if (user && sb) {
-    await sb.from("profiles").update({ status: "offline", activity: "Offline" }).eq("id", user.id);
-    await sb.auth.signOut();
-  }
-  user = chatId = null;
-  $("chat-box").classList.add("hidden");
-  $("social-box").classList.add("hidden");
 Use code with caution.
+$("auth-msg").style.color = "#f87171";
+return ($("auth-msg").textContent = pe.message);
+}
+user = data.user;
+openSocial();
+}
+};
+$("btn-login").onclick = async () => {
+const email = $("auth-email").value.trim();
+const pass = $("auth-pass").value.trim();
+if (!sb || !email || !pass) return ($("auth-msg").textContent = "E-Mail & Passwort eingeben.");
+$("auth-msg").style.color = "#ffe082";
+$("auth-msg").textContent = "Verbinde...";
+const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+if (error) {
+$("auth-msg").style.color = "#f87171";
+return ($("auth-msg").textContent = error.message);
+}
+user = data.user;
+await sb.from("profiles").update({ status: "online", activity: "Online" }).eq("id", user.id);
+openSocial();
+};
+$("btn-logout").onclick = async () => {
+if (user && sb) {
+await sb.from("profiles").update({ status: "offline", activity: "Offline" }).eq("id", user.id);
+await sb.auth.signOut();
+}
+user = chatId = null;
+unreadFrom.clear();
+$("chat-box").classList.add("hidden");
+$("social-box").classList.add("hidden");
 $("auth-box").classList.remove("hidden");
 $("online-count").textContent = "0";
 };
@@ -274,15 +313,23 @@ $("auth-msg").textContent = "";
 $("auth-box").classList.add("hidden");
 $("social-box").classList.remove("hidden");
 setAv();
-const uid = user.id;
-const { data: p } = await sb.from("profiles").select("").eq("id", uid).single();
+const { data: p } = await sb.from("profiles").select("*").eq("id", user.id).single();
 if (p) $("my-name").textContent = p.username;
 loadFriends();
-const ch = sb.channel("live");
-ch.on("postgres_changes", { event: "", schema: "public" }, () => {
+const ch = sb.channel("yggdrasil_live");
+ch.on("postgres_changes", { event: "", schema: "public", table: "profiles" }, () => loadFriends());
+ch.on("postgres_changes", { event: "", schema: "public", table: "friendships" }, () => loadFriends());
+ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, payload => {
+if (payload.new.receiver_id === user.id) {
+if (chatId === payload.new.sender_id) {
+loadChat();
+} else {
+unreadFrom.add(payload.new.sender_id);
 loadFriends();
-if (chatId) loadChat();
-}).subscribe();
+}
+}
+});
+ch.subscribe();
 }
 async function loadFriends() {
 if (!user || !sb) return;
@@ -313,15 +360,21 @@ av.style.backgroundImage = "url('" + AVATARS[keys[i % 4]] + "')";
 const dot = mk("span", "f-dot " + p.status);
 avBox.append(av, dot);
 const info = mk("div", "f-info");
-info.append(mk("div", "f-name", p.username), mk("div", "f-act", p.activity));
+const hasUnread = unreadFrom.has(p.id);
+const nameTxt = hasUnread ? p.username + "  ● NEU" : p.username;
+const nm = mk("div", "f-name", nameTxt);
+if (hasUnread) nm.style.color = "#ffe082";
+info.append(nm, mk("div", "f-act", p.activity));
 left.append(avBox, info);
 const acts = mk("div", "f-acts");
 const chatBtn = mk("button", "f-btn", "💬");
 chatBtn.onclick = e => {
 e.stopPropagation();
 chatId = p.id;
+unreadFrom.delete(p.id);
 $("chat-title").textContent = "💬 " + p.username;
 $("chat-box").classList.remove("hidden");
+loadFriends();
 loadChat();
 };
 const delBtn = mk("button", "f-btn del", "✕");
