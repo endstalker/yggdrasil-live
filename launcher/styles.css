@@ -226,32 +226,44 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06080c; colo
 #my-avatar { transition: transform 0.2s ease, box-shadow 0.2s ease; }
 #my-avatar:hover { transform: scale(1.05); box-shadow: 0 0 18px rgba(246, 211, 101, 0.65); }
 /* === FINAL-LAYOUT-FIX === */
-.r-btn, div:has(> .r-btn) { display: none !important; }
+.r-btn, div:has(> .r-btn), #btn-logout { display: none !important; }
 
 .bottom-grid {
   display: grid !important;
-  grid-template-columns: repeat(3, 1fr) 1.05fr 0.9fr !important;
-  gap: 10px !important;
+  grid-template-columns: 1.12fr 1.12fr 1.12fr 1.05fr 0.85fr !important;
+  gap: 12px !important;
   align-items: stretch !important;
+  margin-top: 14px !important;
 }
 
 .bottom-grid .news-card,
 .bottom-grid .card-box {
-  padding: 10px 12px !important;
+  padding: 12px 14px !important;
   min-width: 0 !important;
+  height: 155px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
 }
 
 .bottom-grid .news-card h3 {
-  font-size: 13px !important;
-  line-height: 1.25 !important;
-  margin-bottom: 4px !important;
+  font-size: 13.5px !important;
+  line-height: 1.28 !important;
+  margin-bottom: 5px !important;
+  color: #ffe082 !important;
 }
 
 .bottom-grid .news-card p {
-  font-size: 11px !important;
-  line-height: 1.35 !important;
+  font-size: 11.5px !important;
+  line-height: 1.38 !important;
+  color: #cbd5e1 !important;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.bottom-grid .scroll-list {
+  max-height: 112px !important;
+  overflow-y: auto !important;
 }
