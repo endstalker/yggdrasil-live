@@ -1,43 +1,66 @@
 {
-  "serverStatus": "online",
   "latestVersion": "1.2.1",
-  "heroBackground": "hier link einfügen (blob zu Raw machen)",
+  "heroBackground": "",
   "hero": {
-    "tag": "LIVE-EVENT • CHRONIK 0.1.2",
+    "tag": "◆ VORAB-CHRONIK • CHRONIK 1.2.1",
     "title": "DIE KATAKOMBEN VON WURZELHEIM",
-    "desc": "Entzünde deine Fackel, schmiede deinen ersten zerbeulten Harnisch und stelle dich dem Knochenweber in den düsteren Tiefen.",
+    "desc": "Verkürze die Wartezeit bis zur großen 3D-Demo von Yggdrasil: Wage dich in unser spielbares Mini-Game, meistere 7 Akte und sichere dir deinen Platz in der Ruhmeshalle.",
     "date": "31. Dez 2026",
-    "fullArticle": "Ab sofort können Abenteurer im Startdorf Wurzelheim den ersten düsteren Dungeon betreten. Achte auf deine Lichtquellen, weiche den schweren Hieben des Knochenwebers aus und sammle seltene Erze sowie magische Beute zum Entzaubern!"
+    "fullArticle": "Während hinter den Kulissen mit Hochdruck an der großen Unreal-Engine-5-Demo von Yggdrasil geschmiedet wird, dient „Die Katakomben von Wurzelheim“ als spielbare Vorab-Chronik für alle Abenteurer.\n\n• Überbrückung bis zur Demo: Erlebe bereits jetzt die Atmosphäre, Völker und Gefahren der Welt von Yggdrasil\n• 7 vollständige Story-Akte: Kämpfe dich durch die Ruinen, schmiede Ausrüstung und stelle dich dem Knochenweber\n• Runen-Talentbaum [T] & Ruhmeshalle: Schalte 6 Segen frei und verewige deine Bestzeit auf der Startseite des Launchers!"
   },
   "announcements": [
     {
+      "title": "Vorab-Mini-Game: Die Wartezeit bis zur Demo überbrücken",
+      "summary": "Die Katakomben von Wurzelheim ist unsere kompakte Zwischenlösung bis zum Release der offiziellen Unreal-Engine-5-Demo – inklusive globaler Bestenliste.",
       "date": "31. Dez 2026",
-      "title": "Das Handwerk: Lederrüstungssets live!",
-      "summary": "Lederverarbeiter können ab sofort Rüstungs-Kits herstellen, die jedem Rüstungsteil +5 Rüstung verleihen.",
-      "fullArticle": "Mit diesem Update führen wir die Startrezepte für Schmieden, Lederverarbeitung, Alchemie und Verzaubern ein. Das Einfache Lederrüstungsset kann auf jedes beliebige Rüstungsteil angewendet werden und gewährt dauerhaft +5 Rüstung."
+      "fullArticle": "Die Entwicklung unserer großen 3D-Welt in der Unreal Engine 5 läuft auf Hochtouren. Damit ihr nicht mit leeren Händen warten müsst, haben wir mit „Die Katakomben von Wurzelheim“ ein eigenständiges Mini-Game geschaffen.\n\nJeder Held kann sich einmalig in der Ruhmeshalle eintragen – schaffst du einen schnelleren Durchgang, wird dein Rekord automatisch aktualisiert und erscheint live in den Top 3 des Launchers!"
     },
     {
+      "title": "Völker-Chronik: Die Umbra aus dem Dämmermoor",
+      "summary": "Meister der Schattenklinge und der perfekten Parade: Entdecke die Herkunft des geheimnisvollen Schattenvolkes von Nachtschatten.",
+      "date": "28. Dez 2026",
+      "fullArticle": "Verborgen im ewigen Nebel des Dämmermoors trainieren die Umbra seit Jahrhunderten die Kunst des lautlosen Schlags.\n\nStatt schwerer Plattenrüstungen vertrauen sie auf blitzschnelle Ausweichrollen, vergiftete Klingen und das präzise Kontern gegnerischer Angriffe im letzten Augenblick."
+    },
+    {
+      "title": "Schmiedekunst & Runen-Segen in Wurzelheim",
+      "summary": "Sammle Erz und Äther-Splitter in den Ruinen, um deinen zerbeulten Harnisch zu verstärken und sechs neue Runentalente zu erwecken.",
       "date": "24. Dez 2026",
-      "title": "Völker-Vorstellung: Die Umbra im Dämmermoor",
-      "summary": "Ein erster Blick auf das Schattenvolk, ihre Dolch-Kampftechniken und ihr nebliges Startdorf Nachtschatten.",
-      "fullArticle": "Tief im Dämmermoor liegt das versteckte Dorf Nachtschatten. Die Umbra sind Meister der Heimlichkeit und schneller Dolch-Kombos."
+      "fullArticle": "Kein Held überlebt die unteren Gewölbe unvorbereitet. Nutze die Schmieden der Außenposten, um deine Rüstung zu härten, und investiere deine verdienten Runenpunkte über [T] in Lebensraub, kritische Treffer oder Feuerschaden."
     }
   ],
   "completedUpdates": [
     {
-      "version": "v0.1.2",
+      "version": "1.2.1",
       "date": "31. Dez 2026",
       "changes": [
-        { "type": "NEU", "text": "Berufe-Startrezepte: Zerbeulter Harnisch, Geflickte Lederweste & Geringer Heiltrank." },
-        { "type": "NEU", "text": "Nutzgegenstand: Einfaches Lederrüstungsset (+5 Rüstung auf beliebiges Teil)." },
-        { "type": "BALANCE", "text": "Hit-to-Learn: Feuerball gibt nur noch XP bei direktem Treffer." }
+        { "type": "NEU", "text": "Ruhmeshalle 2.0: Einmaliger Heldeneintrag mit automatischem Bestzeit-Update" },
+        { "type": "NEU", "text": "Launcher-Bestenliste: Die Top 3 schnellsten Durchgänge live auf der Startseite" },
+        { "type": "WELT", "text": "7-Akte-Vorab-Chronik: Begehbare Häuser, Dorfbewohner-Quests & Endboss Knochenweber" },
+        { "type": "KAMPF", "text": "Runen-Talentbaum [T] mit 6 freischaltbaren Fähigkeiten & Perfect-Parry-System" }
       ]
     }
   ],
   "upcomingUpdates": [
-    { "status": "In Arbeit", "title": "Helme & Schulter-Slots", "desc": "Freischaltung der zusätzlichen Rüstungs-Slots ab Skill-Stufe 15+." },
-    { "status": "In Arbeit", "title": "PvP-Arena: Die Blutgrube", "desc": "Free-for-All Arena für 8 bis 12 Spieler mit Buff-Spawns in der Mitte." },
-    { "status": "Geplant", "title": "Endgame-Raid: Wurzeln von Yggdrasil", "desc": "8–12 Spieler Raid-Dungeon mit Rüstungs-Sets (Boni ab 3 Teilen) und legendärem Endboss-Loot." }
+    {
+      "status": "In Arbeit",
+      "title": "Offizielle 3D-Demo: Yggdrasil (Unreal Engine 5)",
+      "desc": "Die große Spiel-Demo löst das Vorab-Mini-Game ab – mit 3D-Schwertkampf, Ausweichrollen und Hit-to-Learn-Fähigkeiten."
+    },
+    {
+      "status": "In Arbeit",
+      "title": "PvP-Arena: Die Blutgrube",
+      "desc": "Free-for-All-Gladiatorenarena für 8 bis 12 Spieler mit mächtigen Runen-Schreinen im Zentrum."
+    },
+    {
+      "status": "Geplant",
+      "title": "Endgame-Raid: Wurzeln von Yggdrasil",
+      "desc": "Kooperativer 8–12-Spieler-Raid gegen die Verderbnis an den tiefsten Wurzeln des Weltenbaums."
+    },
+    {
+      "status": "Geplant",
+      "title": "Gildenfestungen & Weltenboss-Events",
+      "desc": "Dynamische Server-Events in allen vier Reichen (Sylvari, Ignis, Undinen und Umbra)."
+    }
   ],
-  "downloadUrl": "https://github.com/endstalker/yggdrasil-live/releases/download/v1.2.1/Yggdrasil-Build.zip"
+  "downloadUrl": "https://github.com"
 }
