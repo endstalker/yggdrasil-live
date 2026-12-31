@@ -1,5 +1,5 @@
 {
-  "serverStatus": "offline",
+  "serverStatus": "online",
   "latestVersion": "0.1.2",
   "hero": {
     "tag": "LIVE-EVENT • CHRONIK 0.1.2",
@@ -11,7 +11,7 @@
   "announcements": [
     {
       "date": "31. Dez 2026",
-      "title": "Das Handwerk ruft: Lederrüstungssets live!",
+      "title": "Das Handwerk : Lederrüstungssets live!",
       "summary": "Lederverarbeiter können ab sofort Rüstungs-Kits herstellen, die jedem Rüstungsteil +5 Rüstung verleihen.",
       "fullArticle": "Mit diesem Update führen wir die Startrezepte für Schmieden, Lederverarbeitung, Alchemie und Verzaubern ein. Das Einfache Lederrüstungsset kann auf jedes beliebige Rüstungsteil angewendet werden und gewährt dauerhaft +5 Rüstung."
     },
