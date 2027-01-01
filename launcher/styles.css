@@ -226,15 +226,21 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06080c; colo
 #my-avatar { transition: transform 0.2s ease, box-shadow 0.2s ease; }
 #my-avatar:hover { transform: scale(1.05); box-shadow: 0 0 18px rgba(246, 211, 101, 0.65); }
 /* === FINAL-5COL-LOCK === */
+html, body, .app-shell, .body-wrap, .stage {
+  overflow-x: hidden !important;
+  max-width: 100% !important;
+}
+
 .r-btn, div:has(> .r-btn), #btn-logout { display: none !important; }
-.stage { position: relative !important; }
+.stage { position: relative !important; overflow: hidden !important; }
+
 .bottom-grid {
   position: absolute !important;
-  left: 18px !important;
-  right: auto !important;
+  left: 16px !important;
+  right: 16px !important;
   bottom: 10px !important;
-  width: calc(100% - 64px) !important;
-  max-width: calc(100% - 64px) !important;
+  width: auto !important;
+  max-width: none !important;
   box-sizing: border-box !important;
   display: grid !important;
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
@@ -242,12 +248,41 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06080c; colo
   align-items: stretch !important;
   margin: 0 !important;
 }
-.bottom-grid .news-card, .bottom-grid .card-box {
-  height: 152px !important;
-  padding: 12px 14px !important;
+
+.bottom-grid > * {
   min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.bottom-grid .news-card,
+.bottom-grid .card-box {
+  height: 152px !important;
+  padding: 11px 12px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: space-between !important;
   overflow: hidden !important;
+}
+
+.bottom-grid .news-card h3 {
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+  margin-bottom: 4px !important;
+  color: #ffe082 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.bottom-grid .news-card p {
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+  color: #cbd5e1 !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
