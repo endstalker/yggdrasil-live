@@ -1,4 +1,6 @@
 {
+  "launcherVersion": "0.1.0",
+  "launcherSetupUrl": "https://github.com/endstalker/yggdrasil-live/releases/download/Yggdrasil.Launcher.selbst.Update/Projekt.Yggdrasil_0.1.0_x64-setup.exe",
   "latestVersion": "1.2.1",
   "downloadUrl": "https://github.com",
   "heroBackground": "https://github.com/endstalker/yggdrasil-live/raw/main/launcher/assets/bg.jpg",
