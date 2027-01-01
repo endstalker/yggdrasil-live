@@ -660,3 +660,94 @@ renderSettings = function() {
 };
 
 applyFullLanguage(curLang);
+
+// === SOUND-AND-SIDEBAR-2027 ===
+(function() {
+  var audioCtx = null;
+  var soundEnabled = localStorage.getItem("yg_sfx") !== "false";
+
+  function playRuneTone(freq, dur, type, vol) {
+    if (!soundEnabled) return;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.18, audioCtx.currentTime + dur);
+
+      gain.gain.setValueAtTime(vol || 0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function updateMuteBtn() {
+    var mb = $("btn-mute");
+    if (!mb) return;
+    mb.textContent = soundEnabled ? "🔊" : "🔇";
+    mb.title = soundEnabled ? "Ton ausschalten" : "Ton einschalten";
+    mb.classList.remove("sound-on", "sound-off");
+    mb.classList.add(soundEnabled ? "sound-on" : "sound-off");
+  }
+  updateMuteBtn();
+
+  if ($("btn-mute")) {
+    $("btn-mute").onclick = function() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("yg_sfx", String(soundEnabled));
+      updateMuteBtn();
+      if (soundEnabled) playRuneTone(528, 0.18, "triangle", 0.08);
+    };
+  }
+
+  // Sanfte Runen-Klicks auf allen Buttons & Tabs
+  document.addEventListener("click", function(e) {
+    var b = e.target.closest("button, .news-card, .friend-row");
+    if (!b || b.id === "btn-mute") return;
+    if (b.id === "btn-play") {
+      playRuneTone(330, 0.28, "triangle", 0.09);
+      setTimeout(function() { playRuneTone(495, 0.35, "sine", 0.08); }, 90);
+    } else {
+      playRuneTone(440, 0.11, "sine", 0.045);
+    }
+  });
+
+  // Einklappbare rechte Profil-Seitenleiste
+  var sbEl = document.querySelector("aside.sidebar");
+  if (sbEl && !$("btn-toggle-sidebar")) {
+    var tBtn = mk("button", "", "❯");
+    tBtn.id = "btn-toggle-sidebar";
+    tBtn.title = "Seitenleiste ein-/ausklappen";
+    sbEl.appendChild(tBtn);
+
+    var collapsed = localStorage.getItem("yg_sb_collapsed") === "true";
+    function applySbState() {
+      if (collapsed) {
+        sbEl.classList.add("collapsed");
+        tBtn.textContent = "❮";
+        tBtn.style.left = "0px";
+      } else {
+        sbEl.classList.remove("collapsed");
+        tBtn.textContent = "❯";
+        tBtn.style.left = "-13px";
+      }
+    }
+    applySbState();
+
+    tBtn.onclick = function() {
+      collapsed = !collapsed;
+      localStorage.setItem("yg_sb_collapsed", String(collapsed));
+      applySbState();
+      playRuneTone(collapsed ? 360 : 480, 0.14, "sine", 0.05);
+    };
+  }
+})();
