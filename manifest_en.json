@@ -56,6 +56,11 @@
   "upcomingUpdates": [
     {
       "status": "Planned",
+      "title": "Gildenfestungen & Weltenboss-Events",
+      "desc": "Dynamische Server-Events in allen vier Reichen (Sylvari, Ignis, Undinen und Umbra)."
+    },
+    {
+      "status": "Planned",
       "title": "Endgame-Raid: Wurzeln von Yggdrasil",
       "desc": "Kooperativer 8–12-Spieler-Raid gegen die Verderbnis an den tiefsten Wurzeln des Weltenbaums."
     },
