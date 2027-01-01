@@ -763,3 +763,158 @@ rn
     top.appendChild(vr);
   };
 })();
+
+
+// === FRIEND-COLLAPSE-AND-MANIFEST-EN-2027 ===
+(function() {
+  // 1. Freundesliste garantiert ein-/ausklappbar machen (auch nach Login!)
+  function wireFriendToggle() {
+    var fl = $("friend-list");
+    if (!fl) return;
+    var head = $("fl-toggle-head");
+    if (!head) {
+      head = mk("div");
+      head.id = "fl-toggle-head";
+      head.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:6px 4px;margin-top:4px;border-bottom:1px solid rgba(255,255,255,0.08);cursor:pointer;font-size:11.5px;font-weight:700;color:#ffe082;user-select:none;";
+      var t = mk("span", "", (curLang === "en") ? "👥 FRIENDS LIST" : "👥 FREUNDESLISTE");
+      var a = mk("span", "", "▾");
+      a.id = "fl-toggle-arrow";
+      head.append(t, a);
+      fl.parentNode.insertBefore(head, fl);
+    }
+    var isOpen = localStorage.getItem("yg_fl_open") !== "false";
+    function applyFl() {
+      fl.style.setProperty("display", isOpen ? "flex" : "none", "important");
+      var ar = $("fl-toggle-arrow");
+      if (ar) ar.textContent = isOpen ? "▾" : "▸";
+    }
+    applyFl();
+    head.onclick = function() {
+      isOpen = !isOpen;
+      localStorage.setItem("yg_fl_open", String(isOpen));
+      applyFl();
+    };
+  }
+  wireFriendToggle();
+  var origLoadFriends = loadFriends;
+  loadFriends = async function() {
+    await origLoadFriends();
+    wireFriendToggle();
+  };
+
+  // 2. Manifest-Inhalte (Hero, News, Patchnotes, Roadmap) komplett DE <-> EN übersetzen
+  var EN_DICT = [
+    ["VORAB-CHRONIK", "PRE-LAUNCH CHRONICLE"],
+    ["CHRONIK", "CHRONICLE"],
+    ["DIE KATAKOMBEN VON WURZELHEIM", "THE CATACOMBS OF ROOTHEIM"],
+    ["Verkürze die Wartezeit bis zur großen 3D-Demo von Yggdrasil.", "Bridge the wait until the major 3D demo of Yggdrasil."],
+    ["Meistere alle 7 Akte!", "Master all 7 acts!"],
+    ["Vorab-Mini-Game: Wartezeit überbrücken", "Pre-Launch Mini-Game: Bridge the Wait"],
+    ["Die Katakomben von Wurzelheim ist unsere Zwischenlösung bis zur UE5-Demo.", "The Catacombs of Rootheim is our playable bridge until the UE5 demo."],
+    ["Spiele jetzt alle 7 Akte.", "Play all 7 acts right now."],
+    ["Völker-Chronik: Die Umbra", "Realm Chronicle: The Umbra"],
+    ["Meister der Schattenklinge und der perfekten Parade.", "Masters of the shadowblade and the perfect parry."],
+    ["Aus dem Dämmermoor.", "From the Duskfen."],
+    ["Schmiedekunst & Runen-Segen", "Blacksmithing & Rune Blessings"],
+    ["Sammle Erz und Äther-Splitter in den Ruinen.", "Gather ore and aether shards in the ruins."],
+    ["Schalte 6 Runentalente frei.", "Unlock 6 rune talents."],
+    ["Ruhmeshalle 2.0 & Top 3 Bestzeiten", "Hall of Fame 2.0 & Top 3 Best Times"],
+    ["Offizielle 3D-Demo (UE5)", "Official 3D Demo (UE5)"],
+    ["3D-Schwertkampf & Hit-to-Learn", "3D Sword Combat & Hit-to-Learn"],
+    ["In Arbeit", "In Progress"],
+    ["Geplant", "Planned"],
+    ["NEU", "NEW"],
+    ["Dez", "Dec"],
+    ["Okt", "Oct"],
+    ["Mär", "Mar"],
+    ["Mai", "May"],
+    ["Lesen", "Read"]
+  ];
+
+  function translateTextToEn(str) {
+    if (!str || typeof str !== "string") return str;
+    var out = str;
+    for (var i = 0; i < EN_DICT.length; i++) {
+      out = out.split(EN_DICT[i][0]).join(EN_DICT[i][1]);
+    }
+    return out;
+  }
+
+  function translateManifestDom(en) {
+    if (!en) return;
+    ["hero-tag", "hero-title", "hero-desc"].forEach(function(id) {
+      var el = $(id);
+      if (el) el.textContent = translateTextToEn(el.textContent);
+    });
+    document.querySelectorAll("#news-list .news-card h3, #news-list .news-card p, #news-list .news-card small").forEach(function(el) {
+      el.textContent = translateTextToEn(el.textContent);
+    });
+    document.querySelectorAll("#quick-list .feed-item, #done-list .feed-item, #plan-list .feed-item").forEach(function(row) {
+      row.childNodes.forEach(function(n) {
+        if (n.nodeType === 3) n.nodeValue = translateTextToEn(n.nodeValue);
+        else if (n.textContent) n.textContent = translateTextToEn(n.textContent);
+      });
+    });
+  }
+
+  // Überschreibt loadLiveManifest so, dass bei EN direkt manifest_en.json (falls vorhanden) oder die übersetzte manifest.json geladen wird
+  var baseLoadManifest = loadLiveManifest;
+  loadLiveManifest = async function() {
+    if (curLang === "en") {
+      try {
+        var enUrl = GH_URL.replace("manifest.json", "manifest_en.json") + "?t=" + Date.now();
+        var rEn = await fetch(enUrl);
+        if (rEn.ok) {
+          var dEn = await rEn.json();
+          latestVer = dEn.latestVersion || "1.2.1";
+          activeDownloadUrl = dEn.downloadUrl || "";
+          $("ver-text").textContent = "Chronicle v" + latestVer + " • Europe";
+          if (dEn.hero) {
+            $("hero-tag").textContent = dEn.hero.tag;
+            $("hero-title").textContent = dEn.hero.title;
+            $("hero-desc").textContent = dEn.hero.desc;
+            $("hero-btn").onclick = function() { showModal(dEn.hero.title, dEn.hero.date, dEn.hero.fullArticle); };
+          }
+          var nl = $("news-list"); nl.replaceChildren();
+          (dEn.announcements || []).slice(0, 3).forEach(function(n) {
+            var c = mk("div", "news-card"), top = mk("div");
+            top.append(mk("h3", "", n.title), mk("p", "", n.summary));
+            c.append(top, mk("small", "", "◆ " + n.date + " • Read"));
+            c.onclick = function() { showModal(n.title, n.date, n.fullArticle); };
+            nl.appendChild(c);
+          });
+          $("quick-list").replaceChildren(); $("done-list").replaceChildren(); $("plan-list").replaceChildren();
+          (dEn.completedUpdates || []).forEach(function(p) { (p.changes || []).forEach(function(c) {
+            var r1 = mk("div", "feed-item"); r1.append(mk("b", "", "[" + c.type + "]"), document.createTextNode(c.text)); $("quick-list").appendChild(r1);
+            var r2 = mk("div", "feed-item"); r2.append(mk("b", "", "[" + c.type + "]"), document.createTextNode(c.text)); $("done-list").appendChild(r2);
+          }); });
+          (dEn.upcomingUpdates || []).forEach(function(u) {
+            var r = mk("div", "feed-item"); r.append(mk("b", "", "[" + u.status + "]"), document.createTextNode(u.title + " – " + u.desc)); $("plan-list").appendChild(r);
+          });
+          await refreshPatchState();
+          if (typeof applyFullLanguage === "function") applyFullLanguage("en");
+          return;
+        }
+      } catch (e) {}
+    }
+    await baseLoadManifest();
+    if (curLang === "en") {
+      translateManifestDom(true);
+      if (typeof applyFullLanguage === "function") applyFullLanguage("en");
+    }
+  };
+
+  // Beim Umschalten von DE <-> EN in den Einstellungen sofort neu laden & übersetzen
+  var prevSet2 = renderSettings;
+  renderSettings = function() {
+    var beforeLang = curLang;
+    prevSet2();
+    if (beforeLang !== curLang) {
+      loadLiveManifest();
+    }
+  };
+
+  if (curLang === "en") {
+    setTimeout(function() { loadLiveManifest(); }, 250);
+  }
+})();
