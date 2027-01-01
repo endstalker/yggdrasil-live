@@ -1,8 +1,6 @@
-document.addEventListener("mousedown", e => {
-  const bar = e.target.closest("header, .topbar, [data-tauri-drag-region]");
-  if (bar && !e.target.closest("button, input") && window.__TAURI__?.window) {
-    window.__TAURI__.window.getCurrentWindow().startDragging();
-  }
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("selectstart", e => {
+  if (!["INPUT", "TEXTAREA"].includes(e.target.tagName)) e.preventDefault();
 });
 const GH_URL = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "manifest.json"].join("/");
 const SB_URL = ["https:/", "svnmdduonphycxoruvpj" + ".supabase" + ".co"].join("/");
@@ -19,6 +17,7 @@ const mk = (tag, cls, txt) => {
   if (txt !== undefined) e.textContent = txt;
   return e;
 };
+
 function getInstallDir() {
   return localStorage.getItem("yg_install_dir") || "";
 }
@@ -31,6 +30,7 @@ async function chooseInstallDir() {
   }
   return getInstallDir();
 }
+
 let user = null;
 let chatId = null;
 const unreadFrom = new Set();
@@ -163,7 +163,11 @@ if ($("play-btn")) $("play-btn").onclick = async () => {
     btn.style.opacity = "0.7";
     lbl.style.color = "#ffe082";
     try {
-      await invoke("install_or_update_game", { url: remoteZipUrl, newVersion: remoteVersion });
+      if (!getInstallDir()) {
+        const picked = await chooseInstallDir();
+        if (!picked) { btn.disabled = false; btn.style.opacity = "1"; return; }
+      }
+      await invoke("install_or_update_game", { url: remoteZipUrl, newVersion: remoteVersion , installDir: getInstallDir() });
       patchState = "ready";
       btn.lastChild.textContent = "SPIELEN";
       btn.style.opacity = "1";
@@ -183,7 +187,7 @@ if ($("play-btn")) $("play-btn").onclick = async () => {
     if ($("st-label")) $("st-label").textContent = "In Yggdrasil";
   }
   try {
-    await invoke("launch_game");
+    await invoke("launch_game", { installDir: getInstallDir() });
     lbl.textContent = "✦ Welt von Yggdrasil läuft!";
   } catch (err) {
     lbl.style.color = "#f87171";
@@ -837,6 +841,17 @@ function renderSettingsContent() {
       autoPatch = val; localStorage.setItem("yg_autopatch", String(val)); renderSettingsContent();
     }));
 
+        const dirRow = document.createElement("div");
+    dirRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:12px;";
+    const dl = document.createElement("span"); dl.textContent = (curLang === "en") ? "Install Folder" : "Installationsordner"; dl.style.color = "#cbd5e1";
+    const db = document.createElement("button");
+    db.id = "changeDirBtn";
+    db.textContent = "📁 " + (getInstallDir() || "C:\\Spiele\\ProjektYggdrasil");
+    db.style.cssText = "padding:4px 10px;border-radius:5px;background:#0f172a;border:1px solid rgba(229,184,75,0.4);color:#ffe082;font-size:11.5px;cursor:pointer;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+    db.onclick = async () => { await chooseInstallDir(); renderSettingsContent(); };
+    dirRow.append(dl, db);
+    top.appendChild(dirRow);
+
     const regRow = document.createElement("div");
     regRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:12.5px;";
     const rl = document.createElement("span"); rl.textContent = t.regLbl; rl.style.color = "#cbd5e1";
@@ -868,35 +883,17 @@ setTimeout(renderSettingsContent, 50);
 }));
 pane.appendChild(top);
 }
-  // Abmelden-Button unten im Einstellungsfenster anzeigen (wenn eingeloggt)
-  if (typeof user !== "undefined" && user) {
-    const foot = document.createElement("div");
-    foot.style.cssText = "margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:center;";
-    const outBtn = document.createElement("button");
-    outBtn.textContent = "🚪 " + t.logout;
-    outBtn.style.cssText = "padding:7px 16px;border-radius:6px;background:rgba(153,27,27,0.45);border:1px solid rgba(239,68,68,0.7);color:#fca5a5;font-weight:700;font-size:12px;cursor:pointer;";
-    outBtn.onclick = () => {
-      if ($("modal")) $("modal").classList.add("hidden");
-      if ($("btn-logout")) $("btn-logout").click();
-    };
-    foot.appendChild(outBtn);
-    pane.appendChild(foot);
-  }
-
-  shell.append(nav, pane);
-  body.appendChild(shell);
+shell.append(nav, pane);
+body.appendChild(shell);
 }
-
 if ($("btn-settings")) {
-  $("btn-settings").onclick = () => {
-    settingsTab = "general";
-    showModal(I18N[curLang].setTitle, "YGGDRASIL LAUNCHER • V1.2.1", "");
-    renderSettingsContent();
-  };
+$("btn-settings").onclick = () => {
+settingsTab = "general";
+showModal(I18N[curLang].setTitle, "YGGDRASIL LAUNCHER • V1.2.1", "");
+renderSettingsContent();
+};
 }
-
 applyLauncherLang(curLang);
-
 
 function applyRealmTheme(realm) {
   const r = realm || localStorage.getItem("yg_realm") || "sylvari";
