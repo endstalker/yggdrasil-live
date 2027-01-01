@@ -233,8 +233,8 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06080c; colo
   left: 18px !important;
   right: auto !important;
   bottom: 10px !important;
-  width: calc(100% - 48px) !important;
-  max-width: calc(100% - 48px) !important;
+  width: calc(100% - 64px) !important;
+  max-width: calc(100% - 64px) !important;
   box-sizing: border-box !important;
   display: grid !important;
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
