@@ -677,6 +677,7 @@ applyFullLanguage(curLang);
 rn
 rn
 rn
+}
 
 // === UNIFIED-AUDIO-AND-SIDEBAR-2027 ===
 (function() {
@@ -726,10 +727,12 @@ rn
   }
   syncMute();
 
-  if ($("btn-mute")) $("btn-mute").onclick = function() {
-    localStorage.setItem("yg_sfx", String(!sfxOn())); syncMute();
-    if (sfxOn()) { startBgm(); playNote(528, 0.15, "triangle", 0.2); }
-  };
+  if ($("btn-mute")) {
+    $("btn-mute").onclick = function() {
+      localStorage.setItem("yg_sfx", String(!sfxOn())); syncMute();
+      if (sfxOn()) { startBgm(); playNote(528, 0.15, "triangle", 0.2); }
+    };
+  }
 
   document.addEventListener("click", function(e) {
     if (bgmOn()) startBgm();
@@ -757,4 +760,4 @@ rn
     sl.oninput = function() { localStorage.setItem("yg_vol", String(Number(sl.value)/100)); lb.textContent = "🎚 Lautstärke (" + sl.value + "%)"; startBgm(); syncMute(); };
     vr.append(lb, sl); top.appendChild(vr);
   };
-})();}
+})();
