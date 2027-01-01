@@ -34,9 +34,22 @@
   "completedUpdates": [
     {
       "changes": [
-        { "type": "NEW", "text": "Hall of Fame 2.0 & Top 3 Best Times" },
-        { "type": "NEW", "text": "Custom Game Install Folder Selection" },
-        { "type": "UI", "text": "Full English & German Launcher Support" }
+        {
+          "type": "FIX",
+          "text": "Fixed English and German language selection.\nThe language selection can be changed under Settings."
+        },
+        {
+          "type": "NEW",
+          "text": "Hall of Fame 2.0 & Top 3 Best Times"
+        },
+        {
+          "type": "NEW",
+          "text": "Custom Game Install Folder Selection"
+        },
+        {
+          "type": "UI",
+          "text": "Full English & German Launcher Support"
+        }
       ]
     }
   ],
