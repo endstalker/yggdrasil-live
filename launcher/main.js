@@ -15,9 +15,6 @@ document.addEventListener("mousedown", e => {
     }
   }
 });
-
-  : null;
-
 const $ = id => document.getElementById(id);
 const mk = (tag, cls, txt) => {
   const e = document.createElement(tag);
