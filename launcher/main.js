@@ -957,3 +957,46 @@ rn
     }
   });
 })();
+
+
+// === FINAL-BG-AND-SIDEBAR-JS-2027 ===
+(function() {
+  // 1. Sidebar-Toggle-Pfeil garantiert anhängen
+  var sb = document.querySelector("aside.sidebar");
+  if (sb) {
+    var btn = $("btn-toggle-sidebar");
+    if (!btn) {
+      btn = mk("button", "", "❯");
+      btn.id = "btn-toggle-sidebar";
+      sb.appendChild(btn);
+    }
+    var col = localStorage.getItem("yg_sb_collapsed") === "true";
+    function sync() {
+      sb.classList.toggle("collapsed", col);
+      btn.textContent = col ? "❮" : "❯";
+    }
+    sync();
+    btn.onclick = function(e) {
+      e.stopPropagation();
+      col = !col;
+      localStorage.setItem("yg_sb_collapsed", String(col));
+      sync();
+    };
+  }
+
+  // 2. Ungültige Platzhalter-URLs für heroBackground abfangen, damit bg.jpg sichtbar bleibt
+  var stg = document.querySelector(".stage");
+  if (stg && stg.style.backgroundImage && stg.style.backgroundImage.indexOf("githubusercontent.com'") !== -1) {
+    stg.style.backgroundImage = "";
+  }
+
+  // 3. Footer & "Lesen" bei Englisch sauber umschalten
+  if (curLang === "en") {
+    if ($("ver-text")) $("ver-text").textContent = $("ver-text").textContent.replace("Chronik", "Chronicle").replace("Europa", "Europe");
+    if ($("patch-label") && $("patch-label").textContent.indexOf("synchronisiert") !== -1) $("patch-label").textContent = "All files synchronized";
+    if ($("btn-play") && $("btn-play").textContent === "SPIELEN") $("btn-play").textContent = "PLAY";
+    document.querySelectorAll(".news-card small").forEach(function(s) {
+      s.textContent = s.textContent.replace("Lesen", "Read");
+    });
+  }
+})();
