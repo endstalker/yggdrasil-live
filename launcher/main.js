@@ -568,3 +568,95 @@ await loadTopRuns();
     playBtn.disabled = false;
   };
 })();
+
+// === FULL-LAUNCHER-I18N ===
+function applyFullLanguage(lang) {
+  var en = (lang || curLang) === "en";
+
+  // Top-Tabs
+  var tChron = document.querySelector('.nav-btn[data-tab="chroniken"]');
+  if (tChron) tChron.textContent = en ? "◆ CHRONICLES" : "◆ CHRONIKEN";
+  var tPatch = document.querySelector('.nav-btn[data-tab="patchnotes"]');
+  if (tPatch) tPatch.textContent = en ? "◆ PATCH FORGE" : "◆ PATCH-SCHMIEDE";
+  var tShop = document.querySelector('.nav-btn[disabled]');
+  if (tShop) {
+    tShop.innerHTML = en
+      ? '◆ TREASURY <span class="badge-soon">SOON</span>'
+      : '◆ SCHATZKAMMER <span class="badge-soon">BALD</span>';
+  }
+
+  // Hero-Button
+  if ($("hero-btn")) $("hero-btn").textContent = en ? "OPEN CHRONICLE →" : "CHRONIK ÖFFNEN →";
+
+  // Untere Box-Köpfe & "Lesen / Read"
+  var heads = document.querySelectorAll(".bottom-grid .box-head span");
+  if (heads[0]) heads[0].textContent = en ? "✦ SEERS' WISDOM" : "✦ WEISHEIT DER SEHER";
+  if (heads[1]) heads[1].textContent = en ? "🏆 TOP 3 BEST TIMES" : "🏆 TOP 3 BESTZEITEN";
+  if ($("btn-all-notes")) $("btn-all-notes").textContent = en ? "All →" : "Alle →";
+
+  document.querySelectorAll(".news-card small").forEach(function(sm) {
+    sm.textContent = sm.textContent.replace(en ? "Lesen" : "Read", en ? "Read" : "Lesen");
+  });
+
+  // Patch-Schmiede Köpfe
+  var pHeads = document.querySelectorAll("#tab-patchnotes .box-head span");
+  if (pHeads[0]) pHeads[0].textContent = en ? "✔ COMPLETED UPDATES" : "✔ ABGESCHLOSSENE UPDATES";
+  if (pHeads[1]) pHeads[1].textContent = en ? "⏳ IN PROGRESS & PLANNED" : "⏳ IN ARBEIT & GEPLANT";
+
+  // Seitenleiste (Auth & Freunde)
+  var authHead = document.querySelector("#auth-box .box-head span");
+  if (authHead) authHead.textContent = en ? "◆ WORLD TREE ACCOUNT" : "◆ WELTENBAUM-KONTO";
+  if ($("in-user")) $("in-user").placeholder = en ? "Player name (new account only)" : "Spielername (nur bei Neu)";
+  if ($("in-email")) $("in-email").placeholder = en ? "Email address" : "E-Mail-Adresse";
+  if ($("in-pass")) $("in-pass").placeholder = en ? "Password (min. 6 chars)" : "Passwort (min. 6 Zeichen)";
+  if ($("btn-login")) $("btn-login").textContent = en ? "LOG IN" : "EINLOGGEN";
+  if ($("btn-reg")) $("btn-reg").textContent = en ? "CREATE NEW ACCOUNT" : "NEUES KONTO ERSTELLEN";
+
+  if ($("in-friend")) $("in-friend").placeholder = en ? "Add friend..." : "Freund hinzufügen...";
+  if ($("in-chat")) $("in-chat").placeholder = en ? "Message..." : "Nachricht...";
+
+  var flTitle = document.querySelector("#fl-toggle-head span");
+  if (flTitle) flTitle.textContent = en ? "👥 FRIENDS LIST" : "👥 FREUNDESLISTE";
+
+  var stSel = $("st-select");
+  if (stSel && stSel.options.length >= 4) {
+    stSel.options[0].text = en ? "🟢 Online" : "🟢 Online";
+    stSel.options[1].text = en ? "🟠 Busy" : "🟠 Beschäftigt";
+    stSel.options[2].text = en ? "🟡 Away" : "🟡 Abwesend";
+    stSel.options[3].text = en ? "⚫ Invisible" : "⚫ Unsichtbar";
+  }
+
+  // Footer & Hauptbutton
+  var verTxt = $("ver-text");
+  if (verTxt) {
+    verTxt.textContent = verTxt.textContent
+      .replace("Chronik v", en ? "Chronicle v" : "Chronik v")
+      .replace("Chronicle v", en ? "Chronicle v" : "Chronik v")
+      .replace(en ? "Europa" : "Europe", en ? "Europe" : "Europa");
+  }
+  var pLbl = $("patch-label");
+  if (pLbl) {
+    if (pLbl.textContent.indexOf("synchronisiert") !== -1 || pLbl.textContent.indexOf("synchronized") !== -1) {
+      pLbl.textContent = en ? "All files synchronized" : "Alle Dateien synchronisiert";
+    }
+  }
+  var playBtn = $("btn-play");
+  if (playBtn) {
+    if (needsInstall) {
+      playBtn.textContent = (playBtn.textContent === "AKTUALISIEREN" || playBtn.textContent === "UPDATE")
+        ? (en ? "UPDATE" : "AKTUALISIEREN")
+        : (en ? "INSTALL" : "INSTALLIEREN");
+    } else {
+      playBtn.textContent = en ? "PLAY" : "SPIELEN";
+    }
+  }
+}
+
+// Beim Sprachwechsel in den Einstellungen sofort gesamte UI aktualisieren
+var origRenderSettings = renderSettings;
+renderSettings = function() {
+  origRenderSettings();
+  applyFullLanguage(curLang);
+};
+
+applyFullLanguage(curLang);

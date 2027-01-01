@@ -140,3 +140,49 @@ width: 100%; background: #0f172a; border: 1px solid rgba(229,184,75,0.25); color
   color: #34d399 !important;
   font-weight: 800 !important;
 }
+
+/* === TYPO-AND-PADDING-POLISH === */
+.bottom-grid {
+  gap: 12px !important;
+}
+.news-3col {
+  gap: 12px !important;
+}
+.news-card, .card-box {
+  height: 164px !important;
+  padding: 14px 16px !important;
+}
+.news-card h3 {
+  font-size: 13.5px !important;
+  line-height: 1.3 !important;
+  margin-bottom: 6px !important;
+}
+.news-card p {
+  font-size: 11.5px !important;
+  line-height: 1.42 !important;
+  -webkit-line-clamp: 3 !important;
+}
+.news-card small {
+  margin-top: 6px !important;
+  display: block !important;
+}
+.box-head {
+  gap: 8px !important;
+  padding-bottom: 7px !important;
+  margin-bottom: 8px !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.4px !important;
+}
+.box-head span {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.link-btn {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+.feed-item {
+  margin-bottom: 7px !important;
+  line-height: 1.36 !important;
+}
