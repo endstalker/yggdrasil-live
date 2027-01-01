@@ -1252,6 +1252,31 @@ setInterval(function() {
   }
 }, 15000);
 
+
+// === IMMEDIATE-STATUS-AND-HEARTBEAT-SYNC-2027 ===
+(function() {
+  async function pushMyPresence() {
+    var client = window.ygSb || (typeof sb !== "undefined" ? sb : null);
+    var me = window.ygCurrentUser || (typeof user !== "undefined" ? user : null);
+    if (!client || !me) return;
+    var sel = document.querySelector(".status-select, #status-select");
+    var val = sel ? sel.value : "online";
+    await client.from("profiles").update({
+      status: val,
+      last_seen: new Date().toISOString()
+    }).eq("id", me.id);
+  }
+
+  document.addEventListener("change", function(e) {
+    if (e.target && (e.target.classList.contains("status-select") || e.target.id === "status-select")) {
+      pushMyPresence();
+    }
+  });
+
+  setTimeout(pushMyPresence, 800);
+  setInterval(pushMyPresence, 15000);
+})();
+
 window.YggI18n = (function() {
   var BASE = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main"].join("/");
   var URLS = { de: BASE + "/manifest.json", en: BASE + "/manifest_en.json" };
