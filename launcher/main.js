@@ -61,7 +61,7 @@ async function chooseInstallDir() {
       localStorage.setItem("yg_install_dir", picked);
       await refreshPatchState();
     }
-  } catch (e) {}
+  } catch (e) { if (isEn && $("patch-label")) $("patch-label").textContent = "EN-Manifest nicht gefunden: " + targetUrl; }
   return getInstallDir();
 }
 
@@ -164,7 +164,7 @@ function renderSettings() {
       const lb = mk("button", "", c.toUpperCase());
       const act = curLang === c;
       lb.style.cssText = "padding:4px 10px;border-radius:4px;font-weight:800;font-size:11px;cursor:pointer;border:1px solid #e5b84b;background:" + (act ? "#e5b84b" : "#0f172a") + ";color:" + (act ? "#090d16" : "#cbd5e1") + ";";
-      lb.onclick = function() { curLang = c; localStorage.setItem("yg_lang", c); renderSettings(); };
+      lb.onclick = function() { window.applyLanguageSwitch(c); };
       bg.appendChild(lb);
     });
     r1.appendChild(bg);
@@ -375,10 +375,10 @@ completedUpdates: [{ changes: [{ type: "NEU", text: "Ruhmeshalle 2.0 & Top 3 Bes
 upcomingUpdates: [{ status: "In Arbeit", title: "Offizielle 3D-Demo (UE5)", desc: "3D-Schwertkampf & Hit-to-Learn" }]
 };
 try {
-const targetManifest = (curLang === "en") ? GH_URL.replace("manifest.json", "manifest_en.json") : GH_URL;
+const targetManifest = (curLang === "en") ? ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "manifest_en.json"].join("/") : GH_URL;
     const r = await fetch(targetManifest + "?t=" + Date.now());
 if (r.ok) d = await r.json();
-} catch (e) {}
+} catch (e) { if (isEn && $("patch-label")) $("patch-label").textContent = "EN-Manifest nicht gefunden: " + targetUrl; }
 latestVer = d.latestVersion || "1.2.1";
 activeDownloadUrl = d.downloadUrl || "";
 $("ver-text").textContent = "Chronik v" + latestVer + " • Europa";
@@ -432,9 +432,9 @@ await refreshPatchState();
 }
 (async function() {
 try {
-const rCss = await fetch(CSS_LIVE_URL + "?t=" + Date.now());
+const rCss = { ok: false };
 if (rCss.ok) { const st = document.createElement("style"); st.textContent = await rCss.text(); document.head.appendChild(st); }
-} catch (e) {}
+} catch (e) { if (isEn && $("patch-label")) $("patch-label").textContent = "EN-Manifest nicht gefunden: " + targetUrl; }
 if (sb) {
 const sRes = await sb.auth.getSession();
 if (sRes.data && sRes.data.session && sRes.data.session.user) onLoggedIn(sRes.data.session.user);
@@ -583,103 +583,6 @@ await loadTopRuns();
   };
 })();
 
-// === FULL-LAUNCHER-I18N ===
-function applyFullLanguage(lang) {
-  var en = (lang || curLang) === "en";
-
-  // Top-Tabs
-  var tChron = document.querySelector('.nav-btn[data-tab="chroniken"]');
-  if (tChron) tChron.textContent = en ? "◆ CHRONICLES" : "◆ CHRONIKEN";
-  var tPatch = document.querySelector('.nav-btn[data-tab="patchnotes"]');
-  if (tPatch) tPatch.textContent = en ? "◆ PATCH FORGE" : "◆ PATCH-SCHMIEDE";
-  var tShop = document.querySelector('.nav-btn[disabled]');
-  if (tShop) {
-    tShop.innerHTML = en
-      ? '◆ TREASURY <span class="badge-soon">SOON</span>'
-      : '◆ SCHATZKAMMER <span class="badge-soon">BALD</span>';
-  }
-
-  // Hero-Button
-  if ($("hero-btn")) $("hero-btn").textContent = en ? "OPEN CHRONICLE →" : "CHRONIK ÖFFNEN →";
-
-  // Untere Box-Köpfe & "Lesen / Read"
-  var heads = document.querySelectorAll(".bottom-grid .box-head span");
-  if (heads[0]) heads[0].textContent = en ? "✦ SEERS' WISDOM" : "✦ WEISHEIT DER SEHER";
-  if (heads[1]) heads[1].textContent = en ? "🏆 TOP 3 BEST TIMES" : "🏆 TOP 3 BESTZEITEN";
-  if ($("btn-all-notes")) $("btn-all-notes").textContent = en ? "All →" : "Alle →";
-
-  document.querySelectorAll(".news-card small").forEach(function(sm) {
-    sm.textContent = sm.textContent.replace(en ? "Lesen" : "Read", en ? "Read" : "Lesen");
-  });
-
-  // Patch-Schmiede Köpfe
-  var pHeads = document.querySelectorAll("#tab-patchnotes .box-head span");
-  if (pHeads[0]) pHeads[0].textContent = en ? "✔ COMPLETED UPDATES" : "✔ ABGESCHLOSSENE UPDATES";
-  if (pHeads[1]) pHeads[1].textContent = en ? "⏳ IN PROGRESS & PLANNED" : "⏳ IN ARBEIT & GEPLANT";
-
-  // Seitenleiste (Auth & Freunde)
-  var authHead = document.querySelector("#auth-box .box-head span");
-  if (authHead) authHead.textContent = en ? "◆ WORLD TREE ACCOUNT" : "◆ WELTENBAUM-KONTO";
-  if ($("in-user")) $("in-user").placeholder = en ? "Player name (new account only)" : "Spielername (nur bei Neu)";
-  if ($("in-email")) $("in-email").placeholder = en ? "Email address" : "E-Mail-Adresse";
-  if ($("in-pass")) $("in-pass").placeholder = en ? "Password (min. 6 chars)" : "Passwort (min. 6 Zeichen)";
-  if ($("btn-login")) $("btn-login").textContent = en ? "LOG IN" : "EINLOGGEN";
-  if ($("btn-reg")) $("btn-reg").textContent = en ? "CREATE NEW ACCOUNT" : "NEUES KONTO ERSTELLEN";
-
-  if ($("in-friend")) $("in-friend").placeholder = en ? "Add friend..." : "Freund hinzufügen...";
-  if ($("in-chat")) $("in-chat").placeholder = en ? "Message..." : "Nachricht...";
-
-  var flTitle = document.querySelector("#fl-toggle-head span");
-  if (flTitle) flTitle.textContent = en ? "👥 FRIENDS LIST" : "👥 FREUNDESLISTE";
-
-  var stSel = $("st-select");
-  if (stSel && stSel.options.length >= 4) {
-    stSel.options[0].text = en ? "🟢 Online" : "🟢 Online";
-    stSel.options[1].text = en ? "🟠 Busy" : "🟠 Beschäftigt";
-    stSel.options[2].text = en ? "🟡 Away" : "🟡 Abwesend";
-    stSel.options[3].text = en ? "⚫ Invisible" : "⚫ Unsichtbar";
-  }
-
-  // Footer & Hauptbutton
-  var verTxt = $("ver-text");
-  if (verTxt) {
-    verTxt.textContent = verTxt.textContent
-      .replace("Chronik v", en ? "Chronicle v" : "Chronik v")
-      .replace("Chronicle v", en ? "Chronicle v" : "Chronik v")
-      .replace(en ? "Europa" : "Europe", en ? "Europe" : "Europa");
-  }
-  var pLbl = $("patch-label");
-  if (pLbl) {
-    if (pLbl.textContent.indexOf("synchronisiert") !== -1 || pLbl.textContent.indexOf("synchronized") !== -1) {
-      pLbl.textContent = en ? "All files synchronized" : "Alle Dateien synchronisiert";
-    }
-  }
-  var playBtn = $("btn-play");
-  if (playBtn) {
-    if (needsInstall) {
-      playBtn.textContent = (playBtn.textContent === "AKTUALISIEREN" || playBtn.textContent === "UPDATE")
-        ? (en ? "UPDATE" : "AKTUALISIEREN")
-        : (en ? "INSTALL" : "INSTALLIEREN");
-    } else {
-      playBtn.textContent = en ? "PLAY" : "SPIELEN";
-    }
-  }
-}
-
-// Beim Sprachwechsel in den Einstellungen sofort gesamte UI aktualisieren
-var origRenderSettings = renderSettings;
-renderSettings = function() {
-  origRenderSettings();
-  applyFullLanguage(curLang);
-};
-
-applyFullLanguage(curLang);
-
-rn
-rn
-rn
-}
-
 // === UNIFIED-AUDIO-AND-SIDEBAR-2027 ===
 (function() {
   var sbEl = document.querySelector("aside.sidebar");
@@ -725,9 +628,7 @@ rn
   renderSettings = function() {
     oldSet();
     if (settingsTab !== "audio") return;
-    var top = $("m-body").querySelector("div > div:nth-child(2) > div");
-    if (!top) return;
-    top.replaceChildren();
+    var top = $("m-body").querySelector("div > div:nth-child(2) > div"); if (!top) return; top.replaceChildren(); top.style.cssText = "display:flex;flex-direction:column;width:100%;";
 
     function addSw(txt, key) {
       var r = mk("div");
@@ -745,8 +646,8 @@ rn
       top.appendChild(r);
     }
 
-    addSw("🎵 Hintergrundmusik", "yg_bgm");
-    addSw("🔔 UI-Klick-Sounds", "yg_sfx");
+    addSw(curLang === "en" ? "🎵 Background Music" : "🎵 Hintergrundmusik", "yg_bgm");
+    addSw(curLang === "en" ? "🔔 UI Click Sounds" : "🔔 UI-Klick-Sounds", "yg_sfx");
 
     var vr = mk("div");
     vr.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:12px 0;";
@@ -754,170 +655,15 @@ rn
     sl.type = "range"; sl.min = "0"; sl.max = "100";
     sl.value = String(Math.round(vol() * 100));
     sl.className = "ygg-slider";
-    var lb = mk("span", "", "🎚 Lautstärke (" + sl.value + "%)");
+    var lb = mk("span", "", (curLang === "en" ? "🎚 Volume (" : "🎚 Lautstärke (") + sl.value + "%)");
     sl.oninput = function() {
       localStorage.setItem("yg_vol", String(Number(sl.value) / 100));
-      lb.textContent = "🎚 Lautstärke (" + sl.value + "%)";
+      lb.textContent = (curLang === "en" ? "🎚 Volume (" : "🎚 Lautstärke (") + sl.value + "%)";
       syncAudio();
     };
     vr.append(lb, sl);
     top.appendChild(vr);
   };
-})();
-
-
-// === FRIEND-COLLAPSE-AND-MANIFEST-EN-2027 ===
-(function() {
-  // 1. Freundesliste garantiert ein-/ausklappbar machen (auch nach Login!)
-  function wireFriendToggle() {
-    var fl = $("friend-list");
-    if (!fl) return;
-    var head = $("fl-toggle-head");
-    if (!head) {
-      head = mk("div");
-      head.id = "fl-toggle-head";
-      head.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:6px 4px;margin-top:4px;border-bottom:1px solid rgba(255,255,255,0.08);cursor:pointer;font-size:11.5px;font-weight:700;color:#ffe082;user-select:none;";
-      var t = mk("span", "", (curLang === "en") ? "👥 FRIENDS LIST" : "👥 FREUNDESLISTE");
-      var a = mk("span", "", "▾");
-      a.id = "fl-toggle-arrow";
-      head.append(t, a);
-      fl.parentNode.insertBefore(head, fl);
-    }
-    var isOpen = localStorage.getItem("yg_fl_open") !== "false";
-    function applyFl() {
-      fl.style.setProperty("display", isOpen ? "flex" : "none", "important");
-      var ar = $("fl-toggle-arrow");
-      if (ar) ar.textContent = isOpen ? "▾" : "▸";
-    }
-    applyFl();
-    head.onclick = function() {
-      isOpen = !isOpen;
-      localStorage.setItem("yg_fl_open", String(isOpen));
-      applyFl();
-    };
-  }
-  wireFriendToggle();
-  var origLoadFriends = loadFriends;
-  loadFriends = async function() {
-    await origLoadFriends();
-    wireFriendToggle();
-  };
-
-  // 2. Manifest-Inhalte (Hero, News, Patchnotes, Roadmap) komplett DE <-> EN übersetzen
-  var EN_DICT = [
-    ["VORAB-CHRONIK", "PRE-LAUNCH CHRONICLE"],
-    ["CHRONIK", "CHRONICLE"],
-    ["DIE KATAKOMBEN VON WURZELHEIM", "THE CATACOMBS OF ROOTHEIM"],
-    ["Verkürze die Wartezeit bis zur großen 3D-Demo von Yggdrasil.", "Bridge the wait until the major 3D demo of Yggdrasil."],
-    ["Meistere alle 7 Akte!", "Master all 7 acts!"],
-    ["Vorab-Mini-Game: Wartezeit überbrücken", "Pre-Launch Mini-Game: Bridge the Wait"],
-    ["Die Katakomben von Wurzelheim ist unsere Zwischenlösung bis zur UE5-Demo.", "The Catacombs of Rootheim is our playable bridge until the UE5 demo."],
-    ["Spiele jetzt alle 7 Akte.", "Play all 7 acts right now."],
-    ["Völker-Chronik: Die Umbra", "Realm Chronicle: The Umbra"],
-    ["Meister der Schattenklinge und der perfekten Parade.", "Masters of the shadowblade and the perfect parry."],
-    ["Aus dem Dämmermoor.", "From the Duskfen."],
-    ["Schmiedekunst & Runen-Segen", "Blacksmithing & Rune Blessings"],
-    ["Sammle Erz und Äther-Splitter in den Ruinen.", "Gather ore and aether shards in the ruins."],
-    ["Schalte 6 Runentalente frei.", "Unlock 6 rune talents."],
-    ["Ruhmeshalle 2.0 & Top 3 Bestzeiten", "Hall of Fame 2.0 & Top 3 Best Times"],
-    ["Offizielle 3D-Demo (UE5)", "Official 3D Demo (UE5)"],
-    ["3D-Schwertkampf & Hit-to-Learn", "3D Sword Combat & Hit-to-Learn"],
-    ["In Arbeit", "In Progress"],
-    ["Geplant", "Planned"],
-    ["NEU", "NEW"],
-    ["Dez", "Dec"],
-    ["Okt", "Oct"],
-    ["Mär", "Mar"],
-    ["Mai", "May"],
-    ["Lesen", "Read"]
-  ];
-
-  function translateTextToEn(str) {
-    if (!str || typeof str !== "string") return str;
-    var out = str;
-    for (var i = 0; i < EN_DICT.length; i++) {
-      out = out.split(EN_DICT[i][0]).join(EN_DICT[i][1]);
-    }
-    return out;
-  }
-
-  function translateManifestDom(en) {
-    if (!en) return;
-    ["hero-tag", "hero-title", "hero-desc"].forEach(function(id) {
-      var el = $(id);
-      if (el) el.textContent = translateTextToEn(el.textContent);
-    });
-    document.querySelectorAll("#news-list .news-card h3, #news-list .news-card p, #news-list .news-card small").forEach(function(el) {
-      el.textContent = translateTextToEn(el.textContent);
-    });
-    document.querySelectorAll("#quick-list .feed-item, #done-list .feed-item, #plan-list .feed-item").forEach(function(row) {
-      row.childNodes.forEach(function(n) {
-        if (n.nodeType === 3) n.nodeValue = translateTextToEn(n.nodeValue);
-        else if (n.textContent) n.textContent = translateTextToEn(n.textContent);
-      });
-    });
-  }
-
-  // Überschreibt loadLiveManifest so, dass bei EN direkt manifest_en.json (falls vorhanden) oder die übersetzte manifest.json geladen wird
-  var baseLoadManifest = loadLiveManifest;
-  loadLiveManifest = async function() {
-    if (curLang === "en") {
-      try {
-        var enUrl = GH_URL.replace("manifest.json", "manifest_en.json") + "?t=" + Date.now();
-        var rEn = await fetch(enUrl);
-        if (rEn.ok) {
-          var dEn = await rEn.json();
-          latestVer = dEn.latestVersion || "1.2.1";
-          activeDownloadUrl = dEn.downloadUrl || "";
-          $("ver-text").textContent = "Chronicle v" + latestVer + " • Europe";
-          if (dEn.hero) {
-            $("hero-tag").textContent = dEn.hero.tag;
-            $("hero-title").textContent = dEn.hero.title;
-            $("hero-desc").textContent = dEn.hero.desc;
-            $("hero-btn").onclick = function() { showModal(dEn.hero.title, dEn.hero.date, dEn.hero.fullArticle); };
-          }
-          var nl = $("news-list"); nl.replaceChildren();
-          (dEn.announcements || []).slice(0, 3).forEach(function(n) {
-            var c = mk("div", "news-card"), top = mk("div");
-            top.append(mk("h3", "", n.title), mk("p", "", n.summary));
-            c.append(top, mk("small", "", "◆ " + n.date + " • Read"));
-            c.onclick = function() { showModal(n.title, n.date, n.fullArticle); };
-            nl.appendChild(c);
-          });
-          $("quick-list").replaceChildren(); $("done-list").replaceChildren(); $("plan-list").replaceChildren();
-          (dEn.completedUpdates || []).forEach(function(p) { (p.changes || []).forEach(function(c) {
-            var r1 = mk("div", "feed-item"); r1.append(mk("b", "", "[" + c.type + "]"), document.createTextNode(c.text)); $("quick-list").appendChild(r1);
-            var r2 = mk("div", "feed-item"); r2.append(mk("b", "", "[" + c.type + "]"), document.createTextNode(c.text)); $("done-list").appendChild(r2);
-          }); });
-          (dEn.upcomingUpdates || []).forEach(function(u) {
-            var r = mk("div", "feed-item"); r.append(mk("b", "", "[" + u.status + "]"), document.createTextNode(u.title + " – " + u.desc)); $("plan-list").appendChild(r);
-          });
-          await refreshPatchState();
-          if (typeof applyFullLanguage === "function") applyFullLanguage("en");
-          return;
-        }
-      } catch (e) {}
-    }
-    await baseLoadManifest();
-    if (curLang === "en") {
-      translateManifestDom(true);
-      if (typeof applyFullLanguage === "function") applyFullLanguage("en");
-    }
-  };
-
-  // Beim Umschalten von DE <-> EN in den Einstellungen sofort neu laden & übersetzen
-  var prevSet2 = renderSettings;
-  renderSettings = function() {
-    var beforeLang = curLang;
-    prevSet2();
-    if (beforeLang !== curLang) {
-      loadLiveManifest();
-    }
-  };
-
-  if (curLang === "en") {
-    setTimeout(function() { loadLiveManifest(); }, 250);
-  }
 })();
 
 
@@ -1155,4 +901,164 @@ rn
   enforceCleanUi();
   setTimeout(enforceCleanUi, 400);
   setTimeout(enforceCleanUi, 1200);
+})();
+}
+
+
+// === BULLETPROOF-DE-EN-SWITCH-2027 ===
+window.applyLanguageSwitch = async function(lang) {
+  var isEn = (lang === "en");
+  curLang = isEn ? "en" : "de";
+  localStorage.setItem("yg_lang", curLang);
+
+  // 1. Einstellungsfenster sofort in der neuen Sprache neu zeichnen
+  if ($("modal") && !$("modal").classList.contains("hidden") && typeof renderSettings === "function") {
+    renderSettings();
+  }
+
+  // 2. Alle festen UI-Elemente (Tabs, Hero-Button, Box-Köpfe, Sidebar, Footer) exakt setzen
+  var tChron = document.querySelector('.nav-btn[data-tab="chroniken"]');
+  if (tChron) tChron.textContent = isEn ? "◆ CHRONICLES" : "◆ CHRONIKEN";
+  var tPatch = document.querySelector('.nav-btn[data-tab="patchnotes"]');
+  if (tPatch) tPatch.textContent = isEn ? "◆ PATCH FORGE" : "◆ PATCH-SCHMIEDE";
+  var tShop = document.querySelector('.nav-btn[disabled]');
+  if (tShop) tShop.innerHTML = isEn ? '◆ TREASURY <span class="badge-soon">SOON</span>' : '◆ SCHATZKAMMER <span class="badge-soon">BALD</span>';
+
+  if ($("hero-btn")) $("hero-btn").textContent = isEn ? "OPEN CHRONICLE →" : "CHRONIK ÖFFNEN →";
+  var heads = document.querySelectorAll(".bottom-grid .box-head span");
+  if (heads[0]) heads[0].textContent = isEn ? "✦ SEERS' WISDOM" : "✦ WEISHEIT DER SEHER";
+  if (heads[1]) heads[1].textContent = isEn ? "🏆 TOP 3 BEST TIMES" : "🏆 TOP 3 BESTZEITEN";
+  if ($("btn-all-notes")) $("btn-all-notes").textContent = isEn ? "All →" : "Alle →";
+
+  var pHeads = document.querySelectorAll("#tab-patchnotes .box-head span");
+  if (pHeads[0]) pHeads[0].textContent = isEn ? "✔ COMPLETED UPDATES" : "✔ ABGESCHLOSSENE UPDATES";
+  if (pHeads[1]) pHeads[1].textContent = isEn ? "⏳ IN PROGRESS & PLANNED" : "⏳ IN ARBEIT & GEPLANT";
+
+  var authHead = document.querySelector("#auth-box .box-head span");
+  if (authHead) authHead.textContent = isEn ? "◆ WORLD TREE ACCOUNT" : "◆ WELTENBAUM-KONTO";
+  if ($("in-user")) $("in-user").placeholder = isEn ? "Player name (new account only)" : "Spielername (nur bei Neu)";
+  if ($("in-email")) $("in-email").placeholder = isEn ? "Email address" : "E-Mail-Adresse";
+  if ($("in-pass")) $("in-pass").placeholder = isEn ? "Password (min. 6 chars)" : "Passwort (min. 6 Zeichen)";
+  if ($("btn-login")) $("btn-login").textContent = isEn ? "LOG IN" : "EINLOGGEN";
+  if ($("btn-reg")) $("btn-reg").textContent = isEn ? "CREATE NEW ACCOUNT" : "NEUES KONTO ERSTELLEN";
+  if ($("in-friend")) $("in-friend").placeholder = isEn ? "Add friend..." : "Freund hinzufügen...";
+  if ($("in-chat")) $("in-chat").placeholder = isEn ? "Message..." : "Nachricht...";
+
+  var flTitle = document.querySelector("#fl-toggle-head span");
+  if (flTitle) flTitle.textContent = isEn ? "👥 FRIENDS LIST" : "👥 FREUNDESLISTE";
+
+  var stSel = $("st-select");
+  if (stSel && stSel.options.length >= 4) {
+    stSel.options[0].text = "🟢 Online";
+    stSel.options[1].text = isEn ? "🟠 Busy" : "🟠 Beschäftigt";
+    stSel.options[2].text = isEn ? "🟡 Away" : "🟡 Abwesend";
+    stSel.options[3].text = isEn ? "⚫ Invisible" : "⚫ Unsichtbar";
+  }
+
+  if ($("ver-text")) $("ver-text").textContent = (isEn ? "Chronicle v" : "Chronik v") + latestVer + (isEn ? " • Europe" : " • Europa");
+  if ($("patch-label") && ($("patch-label").textContent.indexOf("synchronisiert") !== -1 || $("patch-label").textContent.indexOf("synchronized") !== -1)) {
+    $("patch-label").textContent = isEn ? "All files synchronized" : "Alle Dateien synchronisiert";
+  }
+  if ($("btn-play") && !needsInstall) $("btn-play").textContent = isEn ? "PLAY" : "SPIELEN";
+
+  var tr = $("top-runs-list");
+  if (tr && (tr.textContent.indexOf("Rekorde") !== -1 || tr.textContent.indexOf("records") !== -1)) {
+    tr.innerHTML = isEn ? '<small style="color:#64748b;">No records yet.</small>' : '<small style="color:#64748b;">Noch keine Rekorde eingetragen.</small>';
+  }
+
+  // 3. Passende JSON-Datei von GitHub laden (manifest.json für DE, manifest_en.json für EN)
+  var url = isEn ? GH_URL.replace("manifest.json", "manifest_en.json") : GH_URL;
+  try {
+    var r = await fetch(url + "?t=" + Date.now());
+    if (r.ok) {
+      var d = await r.json();
+      if (d.hero) {
+        if ($("hero-tag")) $("hero-tag").textContent = d.hero.tag;
+        if ($("hero-title")) $("hero-title").textContent = d.hero.title;
+        if ($("hero-desc")) $("hero-desc").textContent = d.hero.desc;
+        if ($("hero-btn")) $("hero-btn").onclick = function() { showModal(d.hero.title, d.hero.date, d.hero.fullArticle); };
+      }
+      var nl = $("news-list");
+      if (nl && Array.isArray(d.announcements)) {
+        nl.replaceChildren();
+        d.announcements.slice(0, 3).forEach(function(n) {
+          var c = mk("div", "news-card");
+          var top = mk("div");
+          top.append(mk("h3", "", n.title), mk("p", "", n.summary));
+          c.append(top, mk("small", "", "◆ " + n.date + (isEn ? " • Read" : " • Lesen")));
+          c.onclick = function() { showModal(n.title, n.date, n.fullArticle); };
+          nl.appendChild(c);
+        });
+      }
+      if ($("quick-list")) $("quick-list").replaceChildren();
+      if ($("done-list")) $("done-list").replaceChildren();
+      if ($("plan-list")) $("plan-list").replaceChildren();
+      (d.completedUpdates || []).forEach(function(p) {
+        (p.changes || []).forEach(function(c) {
+          var r1 = mk("div", "feed-item"); r1.append(mk("b", "", "[" + c.type + "]"), document.createTextNode(c.text)); if ($("quick-list")) $("quick-list").appendChild(r1);
+          var r2 = mk("div", "feed-item"); r2.append(mk("b", "", "[" + c.type + "]"), document.createTextNode(c.text)); if ($("done-list")) $("done-list").appendChild(r2);
+        });
+      });
+      (d.upcomingUpdates || []).forEach(function(u) {
+        var r = mk("div", "feed-item"); r.append(mk("b", "", "[" + u.status + "]"), document.createTextNode(u.title + " – " + u.desc)); if ($("plan-list")) $("plan-list").appendChild(r);
+      });
+    }
+  } catch (e) {}
+};
+
+// Beim Start gespeicherte Sprache (DE oder EN) zuverlässig anwenden
+setTimeout(function() {
+  window.applyLanguageSwitch(localStorage.getItem("yg_lang") === "en" ? "en" : "de");
+}, 300);
+
+
+// === LAUNCHER-SELF-UPDATER-2027 ===
+(function() {
+  var CURRENT_LAUNCHER_VER = "0.1.0";
+  var LIVE_JS_URL = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "launcher", "main.js"].join("/");
+  var LIVE_CSS_URL = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "launcher", "styles.css"].join("/");
+
+  async function runLauncherAutoUpdate() {
+    // 1. Live-CSS von GitHub nachladen (sofortige Design-Updates ohne Build)
+    try {
+      var rCss = await fetch(LIVE_CSS_URL + "?t=" + Date.now());
+      if (rCss.ok) {
+        var cssTxt = await rCss.text();
+        if (cssTxt.length > 200) {
+          var st = document.getElementById("ygg-live-remote-css");
+          if (!st) { st = document.createElement("style"); st.id = "ygg-live-remote-css"; document.head.appendChild(st); }
+          st.textContent = cssTxt;
+        }
+      }
+    } catch (e) {}
+
+    // 2. Prüfen, ob in manifest.json eine neue launcherVersion eingetragen ist
+    try {
+      var rMan = await fetch(GH_URL + "?t=" + Date.now());
+      if (rMan.ok) {
+        var man = await rMan.json();
+        if (man.launcherVersion && man.launcherVersion !== CURRENT_LAUNCHER_VER && man.launcherSetupUrl) {
+          if ($("patch-label")) $("patch-label").textContent = "🔄 Aktualisiere Launcher auf v" + man.launcherVersion + "...";
+          await invoke("self_update_launcher", { setupUrl: man.launcherSetupUrl });
+          return;
+        }
+      }
+    } catch (e) {}
+
+    // 3. Live-Hotfix-Skript von GitHub ausführen (falls du launcher/main.js aktualisiert hast)
+    try {
+      if (!window.__YGG_HOTFIX_LOADED__) {
+        window.__YGG_HOTFIX_LOADED__ = true;
+        var rJs = await fetch(LIVE_JS_URL + "?t=" + Date.now());
+        if (rJs.ok) {
+          var code = await rJs.text();
+          if (code.length > 500 && code.indexOf("LAUNCHER-SELF-UPDATER-2027") !== -1) {
+            (new Function(code))();
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  setTimeout(runLauncherAutoUpdate, 900);
 })();
