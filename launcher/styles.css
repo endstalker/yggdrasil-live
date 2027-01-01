@@ -225,3 +225,29 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #06080c; colo
 
 #my-avatar { transition: transform 0.2s ease, box-shadow 0.2s ease; }
 #my-avatar:hover { transform: scale(1.05); box-shadow: 0 0 18px rgba(246, 211, 101, 0.65); }
+/* === FINAL-5COL-LOCK === */
+.r-btn, div:has(> .r-btn), #btn-logout { display: none !important; }
+.stage { position: relative !important; }
+.bottom-grid {
+  position: absolute !important;
+  left: 18px !important;
+  right: auto !important;
+  bottom: 10px !important;
+  width: calc(100% - 48px) !important;
+  max-width: calc(100% - 48px) !important;
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  align-items: stretch !important;
+  margin: 0 !important;
+}
+.bottom-grid .news-card, .bottom-grid .card-box {
+  height: 152px !important;
+  padding: 12px 14px !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  overflow: hidden !important;
+}
