@@ -19,7 +19,18 @@ const mk = (tag, cls, txt) => {
   if (txt !== undefined) e.textContent = txt;
   return e;
 };
-
+function getInstallDir() {
+  return localStorage.getItem("yg_install_dir") || "";
+}
+async function chooseInstallDir() {
+  if (!window.__TAURI__?.core?.invoke) return getInstallDir();
+  const picked = await window.__TAURI__.core.invoke("pick_install_dir");
+  if (picked) {
+    localStorage.setItem("yg_install_dir", picked);
+    if (typeof loadNews === "function") loadNews();
+  }
+  return getInstallDir();
+}
 let user = null;
 let chatId = null;
 const unreadFrom = new Set();
