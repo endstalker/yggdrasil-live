@@ -891,78 +891,31 @@ setTimeout(renderSettingsContent, 50);
 }));
 pane.appendChild(top);
 }
-shell.append(nav, pane);
-body.appendChild(shell);
-}
-if ($("btn-settings")) {
-$("btn-settings").onclick = () => {
-settingsTab = "general";
-showModal(I18N[curLang].setTitle, "YGGDRASIL LAUNCHER • V1.2.1", "");
-renderSettingsContent();
-};
-}
-applyLauncherLang(curLang);
-
-function applyRealmTheme(realm) {
-  const r = realm || localStorage.getItem("yg_realm") || "sylvari";
-  localStorage.setItem("yg_realm", r);
-  document.body.className = "theme-" + r;
-}
-applyRealmTheme();
-
-function openAvatarPicker() {
-  const title = (typeof curLang !== "undefined" && curLang === "en") ? "CHOOSE AVATAR" : "AVATAR WÄHLEN";
-  const sub = (typeof curLang !== "undefined" && curLang === "en") ? "SELECT YOUR CHARACTER PORTRAIT" : "WÄHLE DEIN CHARAKTER-PORTRÄT";
-  showModal(title, sub, "");
-  const body = $("m-body");
-  if (!body) return;
-  body.replaceChildren();
-
-  const grid = document.createElement("div");
-  grid.style.cssText = "display:grid;grid-template-columns:repeat(4, 1fr);gap:14px;margin-top:14px;";
-  const curAv = localStorage.getItem("yg_av") || "sylvari";
-
-  [
-    { key: "sylvari", name: "Sylvari", role: (typeof curLang !== "undefined" && curLang === "en") ? "Ranger" : "Waldläufer" },
-    { key: "ignis",   name: "Ignis",   role: (typeof curLang !== "undefined" && curLang === "en") ? "Dragon Knight" : "Drachenritter" },
-    { key: "undinen", name: "Undinen", role: (typeof curLang !== "undefined" && curLang === "en") ? "Rune Mage" : "Runenmagier" },
-    { key: "umbra",   name: "Umbra",   role: (typeof curLang !== "undefined" && curLang === "en") ? "Shadowblade" : "Schattenklinge" }
-  ].forEach(item => {
-    const card = document.createElement("button");
-    const active = curAv === item.key;
-    card.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;border-radius:10px;cursor:pointer;transition:0.2s;" +
-      (active ? "background:rgba(229,184,75,0.22);border:2px solid #e5b84b;" : "background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.12);");
-
-    const img = document.createElement("div");
-    img.style.cssText = "width:74px;height:74px;border-radius:50%;background-size:cover;background-position:center;border:2px solid " + (active ? "#ffe082" : "#334155") + ";";
-    img.style.backgroundImage = "url('" + (AVATARS[item.key] || "") + "')";
-
-    const nm = document.createElement("div");
-    nm.textContent = item.name;
-    nm.style.cssText = "color:#ffe082;font-weight:800;font-size:13px;";
-
-    const rl = document.createElement("div");
-    rl.textContent = item.role;
-    rl.style.cssText = "color:#94a3b8;font-size:11px;";
-
-    card.append(img, nm, rl);
-    card.onclick = () => {
-      setAv(item.key);
+  // Abmelden-Button zentriert unten im Einstellungsfenster anzeigen (wenn eingeloggt)
+  if (typeof user !== "undefined" && user) {
+    const foot = document.createElement("div");
+    foot.style.cssText = "margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:center;";
+    const outBtn = document.createElement("button");
+    outBtn.textContent = "🚪 " + t.logout;
+    outBtn.style.cssText = "padding:7px 20px;border-radius:6px;background:rgba(153,27,27,0.45);border:1px solid rgba(239,68,68,0.7);color:#fca5a5;font-weight:700;font-size:12px;cursor:pointer;";
+    outBtn.onclick = () => {
       if ($("modal")) $("modal").classList.add("hidden");
+      if ($("btn-logout")) $("btn-logout").click();
     };
-    grid.appendChild(card);
-  });
+    foot.appendChild(outBtn);
+    pane.appendChild(foot);
+  }
 
-  body.appendChild(grid);
+  shell.append(nav, pane);
+  body.appendChild(shell);
 }
 
-if ($("my-avatar")) $("my-avatar").onclick = () => openAvatarPicker();
+if ($("btn-settings")) {
+  $("btn-settings").onclick = () => {
+    settingsTab = "general";
+    showModal(I18N[curLang].setTitle, "YGGDRASIL LAUNCHER • V1.2.1", "");
+    renderSettingsContent();
+  };
+}
 
-// === LIVE-CSS-LOADER ===
-(async () => {
-  try {
-    const cssUrl = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "launcher", "styles.css"].join("/") + "?t=" + Date.now();
-    const r = await fetch(cssUrl);
-    if (r.ok) { const st = document.createElement("style"); st.textContent = await r.text(); document.head.appendChild(st); }
-  } catch (e) {}
-})();
+applyLauncherLang(curLang);
