@@ -705,115 +705,6 @@ await loadTopRuns();
   }
 })();
 
-
-// === FULL-AUDIO-SETTINGS-UI-AND-RUNE-SFX-2027 ===
-(function() {
-  var audioCtx = null;
-  function playRuneTone() {
-    if (localStorage.getItem("yg_sfx") === "false") return;
-    var vol = Math.max(0, Math.min(1, parseFloat(localStorage.getItem("yg_vol") || "0.5")));
-    if (vol <= 0.01) return;
-    try {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      var osc = audioCtx.createOscillator();
-      var gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(520, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(780, audioCtx.currentTime + 0.07);
-      gain.gain.setValueAtTime(vol * 0.14, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.085);
-    } catch (e) {}
-  }
-
-  document.addEventListener("click", function(e) {
-    if (e.target && e.target.closest("button, .nav-btn, .icon-btn, .news-card")) {
-      playRuneTone();
-    }
-  }, true);
-
-  function injectAudioControls() {
-    var body = document.getElementById("m-body");
-    if (!body || document.getElementById("yg-audio-panel")) return;
-    if (body.textContent.indexOf("Runenklänge") === -1 && body.textContent.indexOf("Rune UI") === -1) return;
-
-    var en = localStorage.getItem("yg_lang") === "en";
-    var bgm = localStorage.getItem("yg_bgm") !== "false";
-    var sfx = localStorage.getItem("yg_sfx") !== "false";
-    var volPct = Math.round(Math.max(0, Math.min(1, parseFloat(localStorage.getItem("yg_vol") || "0.5"))) * 100);
-
-    var rowStyle = "display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:rgba(10,15,28,0.85);border:1px solid rgba(229,184,75,0.22);border-radius:8px;";
-    var iconBox  = "width:34px;height:34px;border-radius:7px;background:rgba(229,184,75,0.12);border:1px solid rgba(229,184,75,0.3);display:inline-flex;align-items:center;justify-content:center;font-size:15px;margin-right:11px;flex-shrink:0;";
-
-    var panel = document.createElement("div");
-    panel.id = "yg-audio-panel";
-    panel.style.cssText = "display:flex;flex-direction:column;gap:10px;margin-top:2px;";
-    panel.innerHTML =
-      '<div style="' + rowStyle + '">' +
-        '<div style="display:flex;align-items:center;">' +
-          '<span style="' + iconBox + '">🎵</span>' +
-          '<div><div style="color:#f8fafc;font-weight:700;font-size:13px;">' + (en ? 'Background Music' : 'Hintergrundmusik') + '</div>' +
-          '<div style="color:#64748b;font-size:11px;">' + (en ? 'Atmospheric World Tree theme' : 'Atmosphärische Weltenbaum-Melodie') + '</div></div>' +
-        '</div>' +
-        '<button type="button" id="btn-tog-bgm" class="' + (bgm ? 'btn-gold-sm' : 'btn-dark-sm') + '" style="min-width:64px;">' + (bgm ? (en ? 'ON' : 'AN') : (en ? 'OFF' : 'AUS')) + '</button>' +
-      '</div>' +
-
-      '<div style="' + rowStyle + '">' +
-        '<div style="display:flex;align-items:center;">' +
-          '<span style="' + iconBox + '">🔔</span>' +
-          '<div><div style="color:#f8fafc;font-weight:700;font-size:13px;">' + (en ? 'UI Click Sounds' : 'UI-Klick-Sounds') + '</div>' +
-          '<div style="color:#64748b;font-size:11px;">' + (en ? 'Rune chimes on button clicks' : 'Runenklänge bei Menü-Klicks') + '</div></div>' +
-        '</div>' +
-        '<button type="button" id="btn-tog-sfx" class="' + (sfx ? 'btn-gold-sm' : 'btn-dark-sm') + '" style="min-width:64px;">' + (sfx ? (en ? 'ON' : 'AN') : (en ? 'OFF' : 'AUS')) + '</button>' +
-      '</div>' +
-
-      '<div style="' + rowStyle + 'flex-direction:column;align-items:stretch;gap:10px;">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-          '<div style="display:flex;align-items:center;">' +
-            '<span style="' + iconBox + '">🎚</span>' +
-            '<div><div style="color:#f8fafc;font-weight:700;font-size:13px;">' + (en ? 'Master Volume' : 'Gesamtlautstärke') + '</div>' +
-            '<div style="color:#64748b;font-size:11px;">' + (en ? 'Controls music & effects level' : 'Steuert Musik- & Effektpegel') + '</div></div>' +
-          '</div>' +
-          '<span id="lbl-vol" style="color:#ffe082;font-weight:800;font-size:12.5px;background:rgba(229,184,75,0.14);border:1px solid rgba(229,184,75,0.35);padding:3px 9px;border-radius:6px;">' + volPct + '%</span>' +
-        '</div>' +
-        '<input type="range" id="rng-vol" min="0" max="100" value="' + volPct + '" style="width:100%;height:6px;border-radius:99px;outline:none;cursor:pointer;accent-color:#e5b84b;background:linear-gradient(90deg,#e5b84b ' + volPct + '%,#1e293b ' + volPct + '%);" />' +
-      '</div>';
-
-    body.innerHTML = "";
-    body.appendChild(panel);
-
-    document.getElementById("btn-tog-bgm").onclick = function() {
-      var next = localStorage.getItem("yg_bgm") !== "true";
-      localStorage.setItem("yg_bgm", String(next));
-      var el = document.getElementById("yg-audio-panel"); if (el) el.remove();
-      injectAudioControls();
-    };
-    document.getElementById("btn-tog-sfx").onclick = function() {
-      var next = localStorage.getItem("yg_sfx") !== "true";
-      localStorage.setItem("yg_sfx", String(next));
-      var el = document.getElementById("yg-audio-panel"); if (el) el.remove();
-      injectAudioControls();
-    };
-    document.getElementById("rng-vol").oninput = function(ev) {
-      var v = ev.target.value;
-      document.getElementById("lbl-vol").textContent = v + "%";
-      ev.target.style.background = "linear-gradient(90deg,#e5b84b " + v + "%,#1e293b " + v + "%)";
-    };
-  }
-
-  setInterval(function() {
-    var modal = document.getElementById("modal");
-    if (modal && !modal.classList.contains("hidden")) injectAudioControls();
-  }, 150);
-})();
-
-
 // === FRIEND-REQUEST-POPUP-AND-PENDING-STATE-2027 ===
 (function() {
   var knownReqIds = {};
@@ -1591,6 +1482,147 @@ document.addEventListener("mousedown", function(e) {
       }
     };
   }, 250);
+})();
+
+
+// === FINAL-POLISH-SWITCHES-MINIMIZE-ONLINE-2027 ===
+(function() {
+  // 1. Runen-Klick-Sound
+  var audioCtx = null;
+  function playRuneTone() {
+    if (localStorage.getItem("yg_sfx") === "false") return;
+    var vol = Math.max(0, Math.min(1, parseFloat(localStorage.getItem("yg_vol") || "0.5")));
+    if (vol <= 0.01) return;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(780, audioCtx.currentTime + 0.07);
+      gain.gain.setValueAtTime(vol * 0.14, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.085);
+    } catch (e) {}
+  }
+  document.addEventListener("click", function(e) {
+    if (e.target && e.target.closest("button, .nav-btn, .icon-btn, .news-card, .yg-switch")) playRuneTone();
+  }, true);
+
+  // 2. Edle Kippschalter (Switches) NUR im rechten Einstellungsbereich einbauen (linke Reiter bleiben immer erhalten!)
+  function renderSwitchHtml(id, isOn, en) {
+    var bg = isOn ? "linear-gradient(135deg,#f6d365,#d49b27)" : "#0b111e";
+    var bd = isOn ? "1px solid #ffe082" : "1px solid #334155";
+    var sh = isOn ? "0 0 12px rgba(229,184,75,0.45)" : "inset 0 2px 5px rgba(0,0,0,0.75)";
+    var kl = isOn ? "25px" : "3px";
+    var kb = isOn ? "#090d16" : "#64748b";
+    var tx = isOn ? (en ? "ON" : "AN") : (en ? "OFF" : "AUS");
+    var tc = isOn ? "#ffe082" : "#64748b";
+    return '<div style="display:flex;align-items:center;gap:10px;">' +
+      '<span style="font-size:11px;font-weight:800;letter-spacing:0.6px;color:' + tc + ';min-width:26px;text-align:right;">' + tx + '</span>' +
+      '<div id="' + id + '" class="yg-switch" style="position:relative;width:48px;height:25px;border-radius:999px;cursor:pointer;transition:all 0.2s ease;background:' + bg + ';border:' + bd + ';box-shadow:' + sh + ';flex-shrink:0;">' +
+        '<div style="position:absolute;top:2.5px;left:' + kl + ';width:18px;height:18px;border-radius:50%;background:' + kb + ';transition:left 0.2s ease;box-shadow:0 2px 4px rgba(0,0,0,0.6);"></div>' +
+      '</div></div>';
+  }
+
+  function enhanceAudioTabPreservingSidebar() {
+    var body = document.getElementById("m-body");
+    if (!body || document.getElementById("yg-audio-cards")) return;
+
+    // Finde gezielt den rechten Inhalts-Container (nicht die linke Reiter-Leiste!)
+    var targetPane = null;
+    body.querySelectorAll("div").forEach(function(d) {
+      if (!targetPane && (d.textContent.indexOf("Runenklänge") !== -1 || d.textContent.indexOf("Rune UI") !== -1) && d.querySelectorAll("button").length <= 1) {
+        targetPane = d;
+      }
+    });
+    if (!targetPane) return;
+
+    var en = localStorage.getItem("yg_lang") === "en";
+    var bgm = localStorage.getItem("yg_bgm") !== "false";
+    var sfx = localStorage.getItem("yg_sfx") !== "false";
+    var volPct = Math.round(Math.max(0, Math.min(1, parseFloat(localStorage.getItem("yg_vol") || "0.5"))) * 100);
+
+    var cardCss = "display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:linear-gradient(180deg,rgba(14,20,36,0.92),rgba(8,12,22,0.95));border:1px solid rgba(229,184,75,0.22);border-radius:10px;";
+    var iconCss = "width:34px;height:34px;border-radius:8px;background:rgba(229,184,75,0.12);border:1px solid rgba(229,184,75,0.35);display:inline-flex;align-items:center;justify-content:center;font-size:15px;margin-right:11px;flex-shrink:0;";
+
+    var wrap = document.createElement("div");
+    wrap.id = "yg-audio-cards";
+    wrap.style.cssText = "display:flex;flex-direction:column;gap:10px;width:100%;";
+    wrap.innerHTML =
+      '<div style="' + cardCss + '">' +
+        '<div style="display:flex;align-items:center;"><span style="' + iconCss + '">🎵</span>' +
+        '<div><div style="color:#f8fafc;font-weight:700;font-size:13px;">' + (en ? "Background Music" : "Hintergrundmusik") + '</div>' +
+        '<div style="color:#64748b;font-size:11px;">' + (en ? "Atmospheric World Tree melody" : "Atmosphärische Weltenbaum-Melodie") + '</div></div></div>' +
+        renderSwitchHtml("sw-bgm", bgm, en) +
+      '</div>' +
+      '<div style="' + cardCss + '">' +
+        '<div style="display:flex;align-items:center;"><span style="' + iconCss + '">🔔</span>' +
+        '<div><div style="color:#f8fafc;font-weight:700;font-size:13px;">' + (en ? "UI Click Sounds" : "UI-Klick-Sounds") + '</div>' +
+        '<div style="color:#64748b;font-size:11px;">' + (en ? "Subtle rune chimes on clicks" : "Dezente Runenklänge bei Klicks") + '</div></div></div>' +
+        renderSwitchHtml("sw-sfx", sfx, en) +
+      '</div>' +
+      '<div style="' + cardCss + 'flex-direction:column;align-items:stretch;gap:10px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<div style="display:flex;align-items:center;"><span style="' + iconCss + '">🎚</span>' +
+          '<div><div style="color:#f8fafc;font-weight:700;font-size:13px;">' + (en ? "Master Volume" : "Gesamtlautstärke") + '</div>' +
+          '<div style="color:#64748b;font-size:11px;">' + (en ? "Music & interface sound level" : "Musik- & Interface-Lautstärke") + '</div></div></div>' +
+          '<span id="lbl-vol" style="color:#ffe082;font-weight:800;font-size:12px;background:rgba(229,184,75,0.14);border:1px solid rgba(229,184,75,0.38);padding:3px 9px;border-radius:6px;">' + volPct + '%</span>' +
+        '</div>' +
+        '<input type="range" id="rng-vol" min="0" max="100" value="' + volPct + '" style="width:100%;height:6px;border-radius:99px;outline:none;cursor:pointer;accent-color:#f6d365;background:linear-gradient(90deg,#f6d365 ' + volPct + '%,#1e293b ' + volPct + '%);" />' +
+      '</div>';
+
+    targetPane.innerHTML = "";
+    targetPane.appendChild(wrap);
+
+    document.getElementById("sw-bgm").onclick = function() {
+      localStorage.setItem("yg_bgm", String(localStorage.getItem("yg_bgm") !== "true"));
+      wrap.remove(); enhanceAudioTabPreservingSidebar();
+    };
+    document.getElementById("sw-sfx").onclick = function() {
+      localStorage.setItem("yg_sfx", String(localStorage.getItem("yg_sfx") !== "true"));
+      wrap.remove(); enhanceAudioTabPreservingSidebar();
+    };
+    document.getElementById("rng-vol").oninput = function(ev) {
+      var v = ev.target.value;
+      document.getElementById("lbl-vol").textContent = v + "%";
+      ev.target.style.background = "linear-gradient(90deg,#f6d365 " + v + "%,#1e293b " + v + "%)";
+    };
+  }
+
+  // 3. Minimieren-Button oben rechts auf JEDER möglichen ID / Zeichen abfangen
+  document.addEventListener("mousedown", function(e) {
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    var t = (btn.textContent || "").trim();
+    if (btn.id === "btn-min" || btn.id === "win-min" || t === "—" || t === "_" || t === "-") {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      var T = window.__TAURI__;
+      if (T && T.core && typeof T.core.invoke === "function") {
+        T.core.invoke("minimize_main_window").catch(function() {
+          if (T.window) T.window.getCurrentWindow().minimize();
+        });
+      }
+    }
+  }, true);
+
+  // 4. Freunde-Badge Tooltip dauerhaft auf "Online" setzen
+  setInterval(function() {
+    var modal = document.getElementById("modal");
+    if (modal && !modal.classList.contains("hidden")) enhanceAudioTabPreservingSidebar();
+    document.querySelectorAll(".icon-btn, button").forEach(function(b) {
+      if (b.textContent && b.textContent.indexOf("👥") !== -1 && b.getAttribute("title") !== "Online") {
+        b.setAttribute("title", "Online");
+      }
+    });
+  }, 150);
 })();
 
 window.YggI18n = (function() {
