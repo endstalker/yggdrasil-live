@@ -58,6 +58,11 @@
       "status": "In Progress",
       "title": "Official 3D Demo (Unreal Engine 5)",
       "desc": "Third-person sword combat, dodge roll & Hit-to-Learn skill progression"
+    },
+    {
+      "status": "In Progress",
+      "title": "PvP-Arena: Die Blutgrube",
+      "desc": "Free-for-All-Gladiatorenarena für 8 bis 12 Spieler mit mächtigen Runen-Schreinen im Zentrum."
     }
   ]
 }
