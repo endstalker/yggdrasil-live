@@ -375,7 +375,8 @@ completedUpdates: [{ changes: [{ type: "NEU", text: "Ruhmeshalle 2.0 & Top 3 Bes
 upcomingUpdates: [{ status: "In Arbeit", title: "Offizielle 3D-Demo (UE5)", desc: "3D-Schwertkampf & Hit-to-Learn" }]
 };
 try {
-const r = await fetch(GH_URL + "?t=" + Date.now());
+const targetManifest = (curLang === "en") ? GH_URL.replace("manifest.json", "manifest_en.json") : GH_URL;
+    const r = await fetch(targetManifest + "?t=" + Date.now());
 if (r.ok) d = await r.json();
 } catch (e) {}
 latestVer = d.latestVersion || "1.2.1";
@@ -920,39 +921,39 @@ rn
 })();
 
 
-// === SIDEBAR-MINIMIZE-AND-INSTANT-EN-2027 ===
+// === CLEAN-SIDEBAR-AND-EN-SYNC ===
 (function() {
-  // 1. Rechte Profil-Seitenleiste nach rechts minimierbar machen
   var sbEl = document.querySelector("aside.sidebar");
-  if (sbEl && !$("btn-toggle-sidebar")) {
-    var tBtn = mk("button", "", "❯");
+  var tBtn = $("btn-toggle-sidebar");
+  if (sbEl && !tBtn) {
+    tBtn = mk("button", "", "❯");
     tBtn.id = "btn-toggle-sidebar";
-    tBtn.title = "Profilleiste ein-/ausklappen";
     sbEl.appendChild(tBtn);
-
-    var isCollapsed = localStorage.getItem("yg_sb_collapsed") === "true";
-    function syncSidebar() {
-      sbEl.classList.toggle("collapsed", isCollapsed);
-      tBtn.textContent = isCollapsed ? "❮" : "❯";
+  }
+  if (sbEl && tBtn) {
+    var col = localStorage.getItem("yg_sb_collapsed") === "true";
+    function updateSb() {
+      sbEl.classList.toggle("collapsed", col);
+      tBtn.textContent = col ? "❮" : "❯";
     }
-    syncSidebar();
-    tBtn.onclick = function() {
-      isCollapsed = !isCollapsed;
-      localStorage.setItem("yg_sb_collapsed", String(isCollapsed));
-      syncSidebar();
+    updateSb();
+    tBtn.onclick = function(e) {
+      e.stopPropagation();
+      col = !col;
+      localStorage.setItem("yg_sb_collapsed", String(col));
+      updateSb();
     };
   }
 
-  // 2. Bei jedem Klick auf DE oder EN in den Einstellungen sofort die gesamte UI + Manifest neu laden
   document.addEventListener("click", function(e) {
-    var btn = e.target.closest("#m-body button");
-    if (!btn) return;
-    var txt = (btn.textContent || "").trim();
-    if (txt === "EN" || txt === "DE") {
+    var b = e.target.closest("#m-body button");
+    if (!b) return;
+    var label = (b.textContent || "").trim();
+    if (label === "EN" || label === "DE") {
       setTimeout(function() {
         if (typeof applyFullLanguage === "function") applyFullLanguage(curLang);
         loadLiveManifest();
-      }, 30);
+      }, 20);
     }
   });
 })();
