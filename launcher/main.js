@@ -689,75 +689,90 @@ rn
     syncSb(); tBtn.onclick = function() { col = !col; localStorage.setItem("yg_sb_collapsed", String(col)); syncSb(); };
   }
 
-  var ctx = null, gain = null, started = false, step = 0;
-  function vol() { var v = localStorage.getItem("yg_vol"); return v !== null ? Number(v) : 0.7; }
+  var bgmAudio = new Audio("./assets/bgm.wav");
+  bgmAudio.loop = true;
+  var clickAudio = new Audio("./assets/click.wav");
+
+  function vol() { var v = localStorage.getItem("yg_vol"); return v !== null ? Number(v) : 0.75; }
   function sfxOn() { return localStorage.getItem("yg_sfx") !== "false" && vol() > 0.01; }
   function bgmOn() { return localStorage.getItem("yg_bgm") !== "false" && sfxOn(); }
 
-  function playNote(f, dur, type, amp) {
-    var Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
-    if (!ctx) { ctx = new Ctx(); gain = ctx.createGain(); gain.connect(ctx.destination); }
-    if (ctx.state === "suspended") ctx.resume();
-    gain.gain.setValueAtTime(vol(), ctx.currentTime);
-    var now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, now);
-    if (type === "sine") o.frequency.exponentialRampToValueAtTime(34, now + dur);
-    g.gain.setValueAtTime(amp, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    o.connect(g); g.connect(gain); o.start(now); o.stop(now + dur);
+  function syncAudio() {
+    var v = vol();
+    bgmAudio.volume = bgmOn() ? v * 0.65 : 0;
+    clickAudio.volume = sfxOn() ? v : 0;
+    if (bgmOn()) {
+      if (bgmAudio.paused) bgmAudio.play().catch(function() {});
+    } else {
+      bgmAudio.pause();
+    }
+    var m = $("btn-mute");
+    if (m) {
+      m.textContent = sfxOn() ? "🔊" : "🔇";
+      m.classList.toggle("sound-on", sfxOn());
+      m.classList.toggle("sound-off", !sfxOn());
+    }
   }
-
-  function startBgm() {
-    if (started) return; started = true;
-    var bass = [73.4,73.4,87.3,73.4,98.0,98.0,110.0,87.3,65.4,65.4,73.4,65.4,87.3,82.4,73.4,65.4];
-    var lead = [293.7,0,349.2,440.0,0,523.3,493.9,440.0,392.0,0,329.6,0,349.2,0,293.7,0];
-    setInterval(function() {
-      if (!bgmOn()) return;
-      var i = step % 16;
-      if (i % 2 === 0 || i === 15) playNote(i % 4 === 0 ? 140 : 100, 0.25, "sine", 0.55);
-      playNote(bass[i], 0.19, "sawtooth", 0.16);
-      if (lead[i] > 0) playNote(lead[i], 0.42, "triangle", 0.22);
-      step++;
-    }, 220);
-  }
-
-  function syncMute() {
-    var m = $("btn-mute"); if (!m) return;
-    m.textContent = sfxOn() ? "🔊" : "🔇";
-    m.classList.toggle("sound-on", sfxOn()); m.classList.toggle("sound-off", !sfxOn());
-  }
-  syncMute();
+  syncAudio();
 
   if ($("btn-mute")) {
     $("btn-mute").onclick = function() {
-      localStorage.setItem("yg_sfx", String(!sfxOn())); syncMute();
-      if (sfxOn()) { startBgm(); playNote(528, 0.15, "triangle", 0.2); }
+      var next = !sfxOn();
+      localStorage.setItem("yg_sfx", String(next));
+      if (next && vol() <= 0.01) localStorage.setItem("yg_vol", "0.75");
+      syncAudio();
+      if (next) { clickAudio.currentTime = 0; clickAudio.play().catch(function() {}); }
     };
   }
 
   document.addEventListener("click", function(e) {
-    if (bgmOn()) startBgm();
-    if (sfxOn() && e.target.closest("button, .news-card") && e.target.id !== "btn-mute") playNote(440, 0.09, "triangle", 0.12);
+    syncAudio();
+    if (sfxOn() && e.target.closest("button, .news-card, .friend-row") && e.target.id !== "btn-mute") {
+      clickAudio.currentTime = 0;
+      clickAudio.play().catch(function() {});
+    }
   });
 
   var oldSet = renderSettings;
   renderSettings = function() {
-    oldSet(); if (settingsTab !== "audio") return;
-    var top = $("m-body").querySelector("div > div:nth-child(2) > div"); if (!top) return;
+    oldSet();
+    if (settingsTab !== "audio") return;
+    var top = $("m-body").querySelector("div > div:nth-child(2) > div");
+    if (!top) return;
     top.replaceChildren();
+
     function addSw(txt, key) {
-      var r = mk("div"); r.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08);";
+      var r = mk("div");
+      r.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08);";
       var on = localStorage.getItem(key) !== "false";
       var b = mk("button", "", on ? "AN" : "AUS");
       b.style.cssText = "padding:4px 12px;border-radius:5px;font-weight:800;cursor:pointer;background:" + (on ? "#e5b84b" : "#1e293b") + ";color:" + (on ? "#090d16" : "#cbd5e1") + ";border:1px solid #e5b84b;";
-      b.onclick = function() { localStorage.setItem(key, String(!on)); if (!on) startBgm(); syncMute(); renderSettings(); };
-      r.append(mk("span", "", txt), b); top.appendChild(r);
+      b.onclick = function() {
+        localStorage.setItem(key, String(!on));
+        if (!on) localStorage.setItem("yg_sfx", "true");
+        syncAudio();
+        renderSettings();
+      };
+      r.append(mk("span", "", txt), b);
+      top.appendChild(r);
     }
+
     addSw("🎵 Hintergrundmusik", "yg_bgm");
     addSw("🔔 UI-Klick-Sounds", "yg_sfx");
-    var vr = mk("div"); vr.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:12px 0;";
-    var sl = document.createElement("input"); sl.type = "range"; sl.min = "0"; sl.max = "100"; sl.value = String(Math.round(vol() * 100)); sl.className = "ygg-slider";
+
+    var vr = mk("div");
+    vr.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:12px 0;";
+    var sl = document.createElement("input");
+    sl.type = "range"; sl.min = "0"; sl.max = "100";
+    sl.value = String(Math.round(vol() * 100));
+    sl.className = "ygg-slider";
     var lb = mk("span", "", "🎚 Lautstärke (" + sl.value + "%)");
-    sl.oninput = function() { localStorage.setItem("yg_vol", String(Number(sl.value)/100)); lb.textContent = "🎚 Lautstärke (" + sl.value + "%)"; startBgm(); syncMute(); };
-    vr.append(lb, sl); top.appendChild(vr);
+    sl.oninput = function() {
+      localStorage.setItem("yg_vol", String(Number(sl.value) / 100));
+      lb.textContent = "🎚 Lautstärke (" + sl.value + "%)";
+      syncAudio();
+    };
+    vr.append(lb, sl);
+    top.appendChild(vr);
   };
 })();
