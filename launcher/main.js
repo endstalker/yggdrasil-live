@@ -239,40 +239,53 @@ const res = await sb.auth.signInWithPassword({ email: email, password: password 
 if (res.error) $("auth-msg").textContent = res.error.message;
 else if (res.data && res.data.user) { $("auth-msg").textContent = ""; onLoggedIn(res.data.user); }
 };
-}
 if ($("btn-reg")) {
-$("btn-reg").onclick = async function() {
-const username = $("in-user").value.trim();
-const email = $("in-email").value.trim();
-const password = $("in-pass").value;
-if (!username || !email || password.length < 6) { $("auth-msg").textContent = "Name, E-Mail & Passwort (min. 6 Zeichen) angeben."; return; }
-if (!sb) return;
-const res = await sb.auth.signUp({ email: email, password: password, options: { data: { username: username } } });
-if (res.error) $("auth-msg").textContent = res.error.message;
-else if (res.data && res.data.user) { $("auth-msg").textContent = ""; onLoggedIn(res.data.user); }
-};
+  $("btn-reg").onclick = async function() {
+    const username = $("in-user").value.trim();
+    const email = $("in-email").value.trim();
+    const password = $("in-pass").value;
+    if (!username || !email || password.length < 6) { $("auth-msg").textContent = "Name, E-Mail & Passwort (min. 6 Zeichen) angeben."; return; }
+    if (!sb) return;
+    $("auth-msg").style.color = "#ffe082";
+    $("auth-msg").textContent = "Erstelle Konto...";
+    const res = await sb.auth.signUp({ email: email, password: password, options: { data: { username: username } } });
+    $("auth-msg").style.color = "#f87171";
+    if (res.error) {
+      $("auth-msg").textContent = (res.error.message.toLowerCase().indexOf("already") !== -1)
+        ? "Diese E-Mail-Adresse ist bereits registriert. Bitte logge dich ein."
+        : res.error.message;
+    } else if (res.data && res.data.user) {
+      if (!res.data.user.identities || res.data.user.identities.length === 0) {
+        $("auth-msg").textContent = "Diese E-Mail-Adresse ist bereits registriert. Bitte logge dich ein.";
+        return;
+      }
+      $("auth-msg").textContent = "";
+      onLoggedIn(res.data.user);
+    }
+  };
 }
 async function loadFriends() {
-if (!sb || !user) return;
-const fl = $("friend-list");
-fl.replaceChildren();
-const res = await sb.from("friendships").select("id, user_id, friend_id, status").or("user_id.eq." + user.id + ",friend_id.eq." + user.id);
-const data = res.data;
-if (!data || data.length === 0) {
-fl.appendChild(mk("small", "", "Noch keine Freunde hinzugefügt."));
-return;
+  if (!sb || !user) return;
+  const fl = $("friend-list");
+  fl.replaceChildren();
+  const res = await sb.from("friendships").select("id, user_id, friend_id, status").or("user_id.eq." + user.id + ",friend_id.eq." + user.id);
+  const data = res.data;
+  if (!data || data.length === 0) {
+    fl.appendChild(mk("small", "", "Noch keine Freunde hinzugefügt."));
+    return;
+  }
+  for (let i = 0; i < data.length; i++) {
+    const row = data[i];
+    const otherId = row.user_id === user.id ? row.friend_id : row.user_id;
+    const pRes = await sb.from("profiles").select("username, status").eq("id", otherId).maybeSingle();
+    const prof = pRes.data;
+    const item = mk("div", "friend-row");
+    item.append(mk("span", "", (prof && prof.status === "online" ? "🟢 " : "⚫ ") + (prof ? prof.username : "Held")), mk("small", "", "💬"));
+    item.onclick = function() { activeChatFriend = { id: otherId, name: prof ? prof.username : "Held" }; $("chat-with").textContent = activeChatFriend.name; $("chat-panel").classList.remove("hidden"); };
+    fl.appendChild(item);
+  }
 }
-for (let i = 0; i < data.length; i++) {
-const row = data[i];
-const otherId = row.user_id === user.id ? row.friend_id : row.user_id;
-const pRes = await sb.from("profiles").select("username, status").eq("id", otherId).maybeSingle();
-const prof = pRes.data;
-const item = mk("div", "friend-row");
-item.append(mk("span", "", (prof && prof.status === "online" ? "🟢 " : "⚫ ") + (prof ? prof.username : "Held")), mk("small", "", "💬"));
-item.onclick = function() { activeChatFriend = { id: otherId, name: prof ? prof.username : "Held" }; $("chat-with").textContent = activeChatFriend.name; $("chat-panel").classList.remove("hidden"); };
-fl.appendChild(item);
-}
-}
+
 async function loadTopRuns() {
 const box = $("top-runs-list");
 if (!box) return;
@@ -752,96 +765,189 @@ applyFullLanguage(curLang);
   }
 })();
 
-// === AMBIENT-BGM-SYNTH-2027 ===
+
+
+}
+
+// === EPIC-ACTION-BGM-2027 ===
 (function() {
-  var bgmCtx = null;
-  var bgmGain = null;
-  var bgmStarted = false;
-  var bgmTimer = null;
+  var actCtx = null;
+  var masterGain = null;
+  var isPlaying = false;
+  var stepTimer = null;
+  var step = 0;
 
   function isSoundOn() {
     return localStorage.getItem("yg_sfx") !== "false";
   }
 
-  function startAmbientBgm() {
-    if (bgmStarted || !isSoundOn()) return;
+  // Kriegstrommel / Taiko-Kick
+  function triggerWarDrum(now, heavy) {
+    if (!actCtx || !masterGain) return;
+    var osc = actCtx.createOscillator();
+    var gain = actCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(heavy ? 125 : 95, now);
+    osc.frequency.exponentialRampToValueAtTime(34, now + (heavy ? 0.28 : 0.18));
+
+    gain.gain.setValueAtTime(heavy ? 0.55 : 0.32, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + (heavy ? 0.32 : 0.20));
+
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.34);
+  }
+
+  // Metallischer Percussion-Hit
+  function triggerSteelHit(now) {
+    if (!actCtx || !masterGain) return;
+    var bufferSize = actCtx.sampleRate * 0.08;
+    var buffer = actCtx.createBuffer(1, bufferSize, actCtx.sampleRate);
+    var data = buffer.getChannelData(0);
+    for (var i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (actCtx.sampleRate * 0.02));
+    }
+    var noise = actCtx.createBufferSource();
+    noise.buffer = buffer;
+
+    var filter = actCtx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(2400, now);
+
+    var gain = actCtx.createGain();
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterGain);
+    noise.start(now);
+  }
+
+  // Pulsierender Action-Ostinato-Bass (Sawtooth + Tiefpass)
+  function triggerActionBass(now, freq) {
+    if (!actCtx || !masterGain) return;
+    var osc = actCtx.createOscillator();
+    var filter = actCtx.createBiquadFilter();
+    var gain = actCtx.createGain();
+
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(freq, now);
+
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(520, now);
+    filter.frequency.exponentialRampToValueAtTime(160, now + 0.19);
+
+    gain.gain.setValueAtTime(0.24, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.22);
+  }
+
+  // Heroische Streicher- / Horn-Lead-Melodie
+  function triggerHeroLead(now, freq, dur) {
+    if (!actCtx || !masterGain) return;
+    var osc1 = actCtx.createOscillator();
+    var osc2 = actCtx.createOscillator();
+    var filter = actCtx.createBiquadFilter();
+    var gain = actCtx.createGain();
+
+    osc1.type = "sawtooth";
+    osc2.type = "triangle";
+    osc1.frequency.setValueAtTime(freq, now);
+    osc2.frequency.setValueAtTime(freq * 1.003, now); // leichter Chor-Effekt
+
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(1350, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.16, now + 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterGain);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + dur + 0.02);
+    osc2.stop(now + dur + 0.02);
+  }
+
+  function startEpicActionBgm() {
+    if (isPlaying || !isSoundOn()) return;
     try {
       var Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
-      bgmCtx = new Ctx();
-      if (bgmCtx.state === "suspended") bgmCtx.resume();
+      actCtx = new Ctx();
+      if (actCtx.state === "suspended") actCtx.resume();
 
-      bgmGain = bgmCtx.createGain();
-      bgmGain.gain.setValueAtTime(0.001, bgmCtx.currentTime);
-      bgmGain.gain.exponentialRampToValueAtTime(0.055, bgmCtx.currentTime + 2.5);
-      bgmGain.connect(bgmCtx.destination);
+      masterGain = actCtx.createGain();
+      masterGain.gain.setValueAtTime(0.45, actCtx.currentTime);
+      masterGain.connect(actCtx.destination);
 
-      // Warmer Tiefpass-Filter für mystische Weltenbaum-Atmosphäre
-      var filter = bgmCtx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(420, bgmCtx.currentTime);
-      filter.connect(bgmGain);
+      // 16-Step Action-Sequencer (D-Moll Epic Battle Theme @ ~128 BPM -> 234ms pro Achtel)
+      var bassPattern = [
+        73.42, 73.42, 87.31, 73.42, 98.00, 98.00, 110.00, 87.31,
+        65.41, 65.41, 73.42, 65.41, 87.31, 82.41, 73.42,  65.41
+      ];
+      var leadPattern = [
+        293.66, 0, 349.23, 0, 440.00, 0, 523.25, 493.88,
+        440.00, 0, 349.23, 0, 392.00, 0, 329.63, 0
+      ];
 
-      // Tiefer D-Moll-Ambient-Akkord (D2, A2, F3)
-      [73.42, 110.00, 174.61].forEach(function(freq, idx) {
-        var osc = bgmCtx.createOscillator();
-        var subGain = bgmCtx.createGain();
-        osc.type = idx === 0 ? "triangle" : "sine";
-        osc.frequency.setValueAtTime(freq, bgmCtx.currentTime);
-        subGain.gain.setValueAtTime(idx === 0 ? 0.45 : 0.28, bgmCtx.currentTime);
-        osc.connect(subGain);
-        subGain.connect(filter);
-        osc.start();
-      });
+      isPlaying = true;
+      stepTimer = setInterval(function() {
+        if (!actCtx || !isSoundOn() || actCtx.state !== "running") return;
+        var now = actCtx.currentTime;
+        var idx = step % 16;
 
-      // Sanfte mystische Weltenbaum-Klänge alle 3.4 Sekunden
-      var notes = [293.66, 349.23, 440.00, 523.25, 440.00, 329.63];
-      var step = 0;
-      bgmTimer = setInterval(function() {
-        if (!bgmCtx || !isSoundOn() || bgmCtx.state !== "running") return;
-        var now = bgmCtx.currentTime;
-        var noteOsc = bgmCtx.createOscillator();
-        var noteGain = bgmCtx.createGain();
-        noteOsc.type = "sine";
-        noteOsc.frequency.setValueAtTime(notes[step % notes.length], now);
+        // Kriegstrommel auf 1, 3, 5, 7... + Doppel-Schlag auf 14 & 15
+        if (idx % 2 === 0 || idx === 13 || idx === 15) {
+          triggerWarDrum(now, idx % 4 === 0);
+        }
+        // Schwert-Percussion auf Off-Beats
+        if (idx % 2 === 1) {
+          triggerSteelHit(now);
+        }
+        // Treibender Ostinato-Bass auf jedem Step
+        triggerActionBass(now, bassPattern[idx]);
+
+        // Heroische Melodie
+        if (leadPattern[idx] > 0) {
+          triggerHeroLead(now, leadPattern[idx], 0.44);
+        }
         step++;
-
-        noteGain.gain.setValueAtTime(0.0001, now);
-        noteGain.gain.exponentialRampToValueAtTime(0.035, now + 0.4);
-        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
-
-        noteOsc.connect(noteGain);
-        noteGain.connect(bgmCtx.destination);
-        noteOsc.start(now);
-        noteOsc.stop(now + 2.9);
-      }, 3400);
-
-      bgmStarted = true;
+      }, 230);
     } catch (e) {}
   }
 
-  // Starte Hintergrundmusik beim ersten Klick irgendwo im Launcher (WebView-Autoplay-Regel)
   document.addEventListener("pointerdown", function() {
     if (isSoundOn()) {
-      if (!bgmStarted) startAmbientBgm();
-      else if (bgmCtx && bgmCtx.state === "suspended") bgmCtx.resume();
+      if (!isPlaying) startEpicActionBgm();
+      else if (actCtx && actCtx.state === "suspended") actCtx.resume();
     }
   });
 
-  // Mit dem Mute-Button oben rechts synchronisieren
   var mb = $("btn-mute");
   if (mb) {
     var prevClick = mb.onclick;
     mb.onclick = function(ev) {
       if (prevClick) prevClick.call(this, ev);
       if (isSoundOn()) {
-        if (!bgmStarted) startAmbientBgm();
-        else if (bgmCtx && bgmGain) {
-          bgmCtx.resume();
-          bgmGain.gain.setTargetAtTime(0.055, bgmCtx.currentTime, 0.3);
+        if (!isPlaying) startEpicActionBgm();
+        else if (actCtx && masterGain) {
+          actCtx.resume();
+          masterGain.gain.setTargetAtTime(0.45, actCtx.currentTime, 0.15);
         }
-      } else if (bgmCtx && bgmGain) {
-        bgmGain.gain.setTargetAtTime(0.0001, bgmCtx.currentTime, 0.2);
+      } else if (actCtx && masterGain) {
+        masterGain.gain.setTargetAtTime(0.0001, actCtx.currentTime, 0.12);
       }
     };
   }
