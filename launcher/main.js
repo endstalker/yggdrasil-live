@@ -916,3 +916,13 @@ if ($("btn-settings")) {
 }
 
 applyLauncherLang(curLang);
+
+
+// === LIVE-CSS-LOADER ===
+(async () => {
+  try {
+    const cssUrl = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "launcher", "styles.css"].join("/") + "?t=" + Date.now();
+    const r = await fetch(cssUrl);
+    if (r.ok) { const st = document.createElement("style"); st.textContent = await r.text(); document.head.appendChild(st); }
+  } catch (e) {}
+})();
