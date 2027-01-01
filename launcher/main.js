@@ -1018,7 +1018,7 @@ await loadTopRuns();
 (function() {
   var shownPopups = {};
 
-  function openFloatingChatFor(friendId, friendName) {
+  function openFloatingChatFor(friendId, friendName) { if (typeof window.openDesktopChatWindow === "function") { window.openDesktopChatWindow(friendId, friendName); return; }
     if (typeof activeChatFriend !== "undefined") activeChatFriend = { id: friendId, name: friendName };
     window.ygActiveChatId = friendId;
     var panel = document.getElementById("chat-panel");
@@ -1276,6 +1276,111 @@ setInterval(function() {
 
   setTimeout(pushMyPresence, 800);
   setInterval(pushMyPresence, 15000);
+})();
+
+
+// === STANDALONE-DESKTOP-CHAT-WINDOW-2027 ===
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var chatTargetId = params.get("chatWith");
+  var chatTargetName = params.get("chatName");
+
+  if (chatTargetId) {
+    // Im Popout-Chatfenster: Haupt-Launcher ausblenden und reines Vollbild-Chatfenster anzeigen
+    var style = document.createElement("style");
+    style.textContent =
+      "body > *:not(#yg-popout-chat) { display: none !important; }" +
+      "html, body { margin:0; padding:0; width:100%; height:100%; background:#070b14; overflow:hidden; font-family:system-ui,sans-serif; }";
+    document.head.appendChild(style);
+
+    var wrap = document.createElement("div");
+    wrap.id = "yg-popout-chat";
+    wrap.style.cssText = "display:flex;flex-direction:column;width:100vw;height:100vh;background:linear-gradient(180deg,#0c1220,#060a12);border:1.5px solid rgba(229,184,75,0.55);box-sizing:border-box;";
+    wrap.innerHTML =
+      '<div data-tauri-drag-region style="height:42px;padding:0 14px;background:linear-gradient(180deg,#131c31,#0a0f1c);border-bottom:1px solid rgba(229,184,75,0.35);display:flex;align-items:center;justify-content:space-between;cursor:move;user-select:none;flex-shrink:0;">' +
+        '<span data-tauri-drag-region style="color:#ffe082;font-weight:800;font-size:13.5px;">💬 ' + (chatTargetName || "Chat") + '</span>' +
+        '<button id="pop-close" style="background:transparent;border:none;color:#94a3b8;font-size:16px;cursor:pointer;">✕</button>' +
+      '</div>' +
+      '<div id="pop-msgs" style="flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:13px;"></div>' +
+      '<div style="padding:10px 12px;background:#070b14;border-top:1px solid rgba(229,184,75,0.28);display:flex;gap:8px;flex-shrink:0;">' +
+        '<input id="pop-inp" autocomplete="off" placeholder="Nachricht..." style="flex:1;background:#0b111e;border:1px solid #1e293b;color:#f8fafc;padding:9px 11px;border-radius:7px;font-size:13px;outline:none;" />' +
+        '<button id="pop-send" class="btn-gold-sm" style="padding:0 14px;">▶</button>' +
+      '</div>';
+    document.body.appendChild(wrap);
+
+    document.getElementById("pop-close").onclick = function() {
+      if (window.__TAURI__ && window.__TAURI__.window) window.__TAURI__.window.getCurrentWindow().close();
+      else window.close();
+    };
+
+    async function loadPopHistory() {
+      var client = window.ygSb || (typeof sb !== "undefined" ? sb : null);
+      var me = window.ygCurrentUser || (typeof user !== "undefined" ? user : null);
+      var box = document.getElementById("pop-msgs");
+      if (!client || !me || !box) return;
+      var r1 = await client.from("messages").select("*").eq("sender_id", me.id).eq("receiver_id", chatTargetId);
+      var r2 = await client.from("messages").select("*").eq("sender_id", chatTargetId).eq("receiver_id", me.id);
+      var all = [].concat(r1.data || [], r2.data || []).sort(function(a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+      box.innerHTML = all.map(function(m) {
+        var mine = (m.sender_id === me.id);
+        var st = mine ? "align-self:flex-end;background:linear-gradient(180deg,#e5b84b33,#d49b2722);border:1px solid #e5b84b66;color:#fff;" : "align-self:flex-start;background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;";
+        var tm = m.created_at ? new Date(m.created_at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
+        return '<div style="max-width:82%;padding:7px 11px;border-radius:9px;line-height:1.35;' + st + '"><div>' + (m.content || m.message || "") + '</div><div style="font-size:9.5px;color:#94a3b8;text-align:right;margin-top:2px;">' + tm + '</div></div>';
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendPopMsg() {
+      var inp = document.getElementById("pop-inp");
+      var txt = inp.value.trim();
+      var client = window.ygSb || (typeof sb !== "undefined" ? sb : null);
+      var me = window.ygCurrentUser || (typeof user !== "undefined" ? user : null);
+      if (!txt || !client || !me) return;
+      inp.value = "";
+      var ins = await client.from("messages").insert({ sender_id: me.id, receiver_id: chatTargetId, content: txt });
+      if (ins.error) await client.from("messages").insert({ sender_id: me.id, receiver_id: chatTargetId, message: txt });
+      loadPopHistory();
+    }
+
+    document.getElementById("pop-send").onclick = sendPopMsg;
+    document.getElementById("pop-inp").onkeydown = function(e) { if (e.key === "Enter") sendPopMsg(); };
+    setInterval(loadPopHistory, 1800);
+    setTimeout(loadPopHistory, 700);
+  }
+
+  // Überschreibe openFloatingChatFor so, dass ein echtes Desktop-Fenster geöffnet wird
+  window.openDesktopChatWindow = async function(friendId, friendName) {
+    try {
+      var T = window.__TAURI__;
+      if (T && T.webviewWindow && T.webviewWindow.WebviewWindow) {
+        var label = "chat_" + friendId.replace(/[^a-zA-Z0-9]/g, "").slice(0, 16);
+        var existing = await T.webviewWindow.WebviewWindow.getByLabel(label);
+        if (existing) {
+          await existing.setFocus();
+          return;
+        }
+        var url = "index.html?chatWith=" + encodeURIComponent(friendId) + "&chatName=" + encodeURIComponent(friendName);
+        new T.webviewWindow.WebviewWindow(label, {
+          url: url,
+          title: "Yggdrasil Chat – " + friendName,
+          width: 360,
+          height: 460,
+          minWidth: 280,
+          minHeight: 320,
+          decorations: false,
+          resizable: true,
+          alwaysOnTop: false
+        });
+        return;
+      }
+    } catch (e) {}
+    // Fallback: In-App-Fenster
+    window.ygActiveChatId = friendId;
+    var panel = document.getElementById("chat-panel");
+    var title = document.getElementById("chat-with");
+    if (title) title.textContent = "💬 " + friendName;
+    if (panel) panel.classList.remove("hidden");
+  };
 })();
 
 window.YggI18n = (function() {
