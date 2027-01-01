@@ -1,190 +1,119 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <base href="https://raw.githubusercontent.com/endstalker/yggdrasil-live/main/launcher/" />
   <meta charset="UTF-8" />
-  <title>Projekt Yggdrasil</title>
+  <title>Yggdrasil Launcher</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="theme-sylvari">
-  <div class="bg-stage">
-    <div class="bg-img"></div>
-    <canvas id="particles"></canvas>
-    <div class="bg-fade"></div>
-  </div>
-
-  <div class="frame">
+  <div class="app-shell">
     <header class="topbar" data-tauri-drag-region>
       <div class="brand" data-tauri-drag-region>
-        <div class="diamond"><span>◈</span></div>
+        <span class="diamond">◆</span>
         <div>
-          <div class="t-main">YGGDRASIL</div>
-          <div class="t-sub">CHRONICLES OF THE WORLD TREE</div>
+          <div class="brand-title">YGGDRASIL</div>
+          <div class="brand-sub">CHRONICLES OF THE WORLD TREE</div>
         </div>
       </div>
-
-      <nav class="nav">
+      <nav class="nav-tabs">
         <button class="nav-btn active" data-tab="chroniken">◆ CHRONIKEN</button>
-        <button class="nav-btn" data-tab="patchschmiede">◆ PATCH-SCHMIEDE</button>
-        <button class="nav-btn" data-tab="schatzkammer">◆ SCHATZKAMMER <span class="badge">BALD</span></button>
+        <button class="nav-btn" data-tab="patchnotes">◆ PATCH-SCHMIEDE</button>
+        <button class="nav-btn" disabled>◆ SCHATZKAMMER <span class="badge-soon">BALD</span></button>
       </nav>
-
-      <div class="controls">
-        <div class="realms">
-          <button class="r-btn active" data-realm="sylvari">Sylvari</button>
-          <button class="r-btn" data-realm="ignis">Ignis</button>
-          <button class="r-btn" data-realm="undinen">Undinen</button>
-          <button class="r-btn" data-realm="umbra">Umbra</button>
-        </div>
-        <button class="icon-ctrl" id="btn-audio" title="Mystische Musik an/aus">🔊</button>
-        <button class="icon-ctrl" id="btn-settings" title="Launcher-Einstellungen">⚙</button>
-        <button class="soc-btn" id="toggle-friends" title="Freundesliste">👥 <span id="online-count">0</span></button>
-        <button class="win-btn" id="win-min">—</button>
-        <button class="win-btn close" id="win-close">✕</button>
+      <div class="win-controls">
+        <button id="btn-mute" class="icon-btn" title="Ton">🔊</button>
+        <button id="btn-settings" class="icon-btn" title="Einstellungen">⚙</button>
+        <button id="btn-req" class="icon-btn" title="Anfragen">👥 <span id="req-count">0</span></button>
+        <button id="btn-min" class="icon-btn">—</button>
+        <button id="btn-close" class="icon-btn close">✕</button>
       </div>
     </header>
 
     <div class="body-wrap">
       <main class="stage">
-        <section id="tab-chroniken" class="panel active">
+        <section id="tab-chroniken" class="tab-pane active">
           <div class="hero">
-            <div class="eyebrow" id="hero-tag">◆ LIVE-EVENT • CHRONIK 0.1.2</div>
+            <div id="hero-tag" class="hero-tag">◆ VORAB-CHRONIK • CHRONIK 1.2.1</div>
             <h1 id="hero-title">DIE KATAKOMBEN VON WURZELHEIM</h1>
-            <p id="hero-desc">Entzünde deine Fackel, schmiede deinen ersten zerbeulten Harnisch und stelle dich dem Knochenweber.</p>
-            <button class="btn-gold-outline" id="hero-btn">CHRONIK ÖFFNEN →</button>
+            <p id="hero-desc">Verkürze die Wartezeit bis zur großen 3D-Demo von Yggdrasil.</p>
+            <button id="hero-btn" class="btn-gold-outline">CHRONIK ÖFFNEN →</button>
           </div>
 
-                                                  <div class="bottom-grid" style="display:grid !important;grid-template-columns:1fr 1fr 1.15fr 0.9fr !important;gap:14px !important;width:100% !important;max-width:none !important;align-items:stretch !important;">
-            <div class="news-duo" id="news-list" style="display:contents !important;"></div>
-            <div class="card-box" style="min-width:0;padding:12px 14px;">
-              <div class="box-head" style="margin-bottom:8px;">
-                <span>⚒ WEISHEIT DER SEHER</span>
-                <button class="link-btn" id="all-updates-btn">Alle →</button>
-              </div>
-              <div class="scroll-list" id="quick-list" style="max-height:145px;"></div>
+          <div class="bottom-grid">
+            <div id="news-list" class="news-3col"></div>
+            <div class="card-box">
+              <div class="box-head"><span>✦ WEISHEIT DER SEHER</span><button id="btn-all-notes" class="link-btn">Alle →</button></div>
+              <div id="quick-list" class="scroll-list"></div>
             </div>
-            <div class="card-box" style="min-width:0;padding:12px 14px;">
-              <div class="box-head" style="margin-bottom:8px;">
-                <span>🏆 TOP 3 BESTZEITEN</span>
-              </div>
-              <div id="top3-list" style="font-size:12px;color:#cbd5e1;">Lade Bestzeiten...</div>
+            <div class="card-box">
+              <div class="box-head"><span>🏆 TOP 3 BESTZEITEN</span></div>
+              <div id="top-runs-list" class="scroll-list"><small style="color:#64748b;">Lade Bestzeiten...</small></div>
             </div>
           </div>
         </section>
 
-        <section id="tab-patchschmiede" class="panel">
-          <div class="two-col">
-            <div class="card-box">
-              <div class="box-head"><span>⚒ AUSGEFÜHRTE UPDATES</span></div>
-              <div class="scroll-list" id="done-list"></div>
-            </div>
-            <div class="card-box">
-              <div class="box-head"><span>✦ KOMMENDE ÄNDERUNGEN</span></div>
-              <div class="scroll-list" id="plan-list"></div>
-            </div>
-          </div>
-        </section>
-
-        <section id="tab-schatzkammer" class="panel">
-          <div class="card-box center-box">
-            <div class="seal">◈</div>
-            <h2>SCHATZKAMMER DES WELTENBAUMS</h2>
-            <p>Bald verfügbar: Rein <strong>kosmetische</strong> Umhänge, Fackel-Farben und Reittiere – garantiert ohne Pay-to-Win.</p>
+        <section id="tab-patchnotes" class="tab-pane">
+          <div class="patch-grid">
+            <div class="card-box"><div class="box-head"><span>✔ ABGESCHLOSSENE UPDATES</span></div><div id="done-list" class="scroll-list"></div></div>
+            <div class="card-box"><div class="box-head"><span>⏳ IN ARBEIT & GEPLANT</span></div><div id="plan-list" class="scroll-list"></div></div>
           </div>
         </section>
       </main>
 
-      <aside class="sidebar" id="sidebar">
-        <div class="auth-box" id="auth-box">
-          <div class="box-head"><span>◈ WELTENBAUM-KONTO</span></div>
-          <input type="text" id="reg-name" placeholder="Spielername (nur bei Neu)" maxlength="18" />
-          <input type="email" id="auth-email" placeholder="E-Mail-Adresse" />
-          <input type="password" id="auth-pass" placeholder="Passwort (min. 6 Zeichen)" />
-          <div class="msg-box" id="auth-msg"></div>
-          <button class="btn-solid" id="btn-login">EINLOGGEN</button>
-          <button class="btn-ghost" id="btn-register">NEUES KONTO ERSTELLEN</button>
+      <aside class="sidebar">
+        <div id="auth-box" class="auth-box">
+          <div class="box-head"><span>◆ WELTENBAUM-KONTO</span></div>
+          <input id="in-user" type="text" placeholder="Spielername (nur bei Neu)" />
+          <input id="in-email" type="email" placeholder="E-Mail-Adresse" />
+          <input id="in-pass" type="password" placeholder="Passwort (min. 6 Zeichen)" />
+          <button id="btn-login" class="btn-gold-full">EINLOGGEN</button>
+          <button id="btn-reg" class="btn-dark-full">NEUES KONTO ERSTELLEN</button>
+          <div id="auth-msg" class="auth-msg"></div>
         </div>
 
-        <div class="social-box hidden" id="social-box">
-          <div class="me-card">
-            <div class="avatar-ring">
-              <div class="avatar" id="my-avatar" title="Klicken, um Avatar zu ändern" style="cursor:pointer;"></div>
-              <span class="s-dot online" id="my-dot"></span>
-            </div>
-            <div class="name-row">
-              <span>✦</span>
-              <span class="me-name" id="my-name">Spieler</span>
-              <span>✦</span>
-            </div>
-
-            <div class="st-wrap">
-              <button type="button" class="st-btn online" id="st-trigger">
-                <span class="orb"></span>
-                <span class="st-lbl" id="st-label">Online</span>
-                <span class="arr">▾</span>
-              </button>
-              <div class="st-menu hidden" id="st-menu">
-                <button type="button" class="st-opt active" data-v="online" data-l="Online"><span class="orb online"></span>Online</button>
-                <button type="button" class="st-opt" data-v="afk" data-l="Abwesend (AFK)"><span class="orb afk"></span>Abwesend (AFK)</button>
-                <button type="button" class="st-opt" data-v="offline" data-l="Offline (unsichtbar)"><span class="orb offline"></span>Offline (unsichtbar)</button>
-              </div>
-            </div>
-
-            <div class="av-row" style="display:none;">
-              <button class="av-pick active" data-av="sylvari" title="Waldläufer"></button>
-              <button class="av-pick" data-av="ignis" title="Drachenritter"></button>
-              <button class="av-pick" data-av="undinen" title="Runenmagier"></button>
-              <button class="av-pick" data-av="umbra" title="Schattenklinge"></button>
-            </div>
+        <div id="social-box" class="social-box hidden">
+          <div class="profile-head">
+            <div id="my-avatar" class="avatar-circle" title="Klicken, um Avatar zu wählen"></div>
+            <div id="my-name" class="profile-name">✦ Held ✦</div>
+            <select id="st-select" class="status-select">
+              <option value="online">🟢 Online</option>
+              <option value="busy">🟠 Beschäftigt</option>
+              <option value="away">🟡 Abwesend</option>
+              <option value="offline">⚫ Unsichtbar</option>
+            </select>
           </div>
-
-          <div class="add-wrap">
-            <div class="search-pill">
-              <span>🔍</span>
-              <input type="text" id="friend-input" placeholder="Freund hinzufügen..." maxlength="18" />
-              <button id="btn-add-friend">+</button>
-            </div>
-            <div class="msg-box" id="friend-msg"></div>
+          <div class="friend-add">
+            <input id="in-friend" type="text" placeholder="Freund hinzufügen..." />
+            <button id="btn-add-friend" class="btn-gold-sm">+</button>
           </div>
-
-          <div class="scroll-list friends-list" id="friends-list"></div>
-          
-
-                    <div class="chat-box hidden" id="chat-box">
-              <span id="chat-title">💬 Chat</span>
-              <button id="chat-close">✕</button>
-            <div class="chat-msgs" id="chat-msgs"></div>
-              <input type="text" id="chat-input" placeholder="Nachricht..." />
-              <button id="chat-send">➤</button>
+          <div id="friend-list" class="friend-list"></div>
+          <div id="chat-panel" class="chat-panel hidden">
+            <div class="chat-head"><span id="chat-with">Chat</span><button id="chat-close">✕</button></div>
+            <div id="chat-msgs" class="chat-msgs"></div>
+            <div class="chat-send"><input id="in-chat" type="text" placeholder="Nachricht..." /><button id="btn-send-chat">➤</button></div>
           </div>
-                    
-          <button class="btn-ghost" id="btn-logout" style="margin-top:auto;background:rgba(153,27,27,0.38);border:1px solid rgba(239,68,68,0.65);color:#fca5a5;font-weight:700;">Abmelden</button>
         </div>
-        </aside>
+      </aside>
     </div>
 
     <footer class="footer">
-      <div class="status-pill">
-        <span class="dot-live"></span>
-        <div>
-          <strong>LAUNCHER ONLINE</strong>&nbsp;<small id="footer-sub">Chronik v0.1.2 • Europa</small>
-        </div>
+      <div class="foot-left"><span class="dot-on"></span> LAUNCHER ONLINE <span id="ver-text">Chronik v1.2.1 • Europa</span></div>
+      <div class="foot-mid">
+        <div id="patch-label">Alle Dateien synchronisiert</div>
+        <div class="bar-bg"><div id="patch-bar" class="bar-fill" style="width:100%"></div></div>
+        <div id="patch-pct">100%</div>
       </div>
-      <div class="progress-wrap" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-        <div class="p-meta" style="width:100%;justify-content:center;"><span id="prog-label">Alle Dateien synchronisiert</span></div>
-        <div class="m-bar" style="width:100%;"><div class="m-fill" id="prog-fill"></div></div>
-        <span id="prog-pct" style="font-size:11px;color:#34d399;font-weight:700;text-align:center;">100%</span>
-      </div>
-      <button class="play-btn" id="play-btn"><span class="shine"></span>SPIELEN</button>
+      <div class="foot-right"><button id="btn-play" class="play-btn">SPIELEN</button></div>
     </footer>
   </div>
 
-  <div class="modal hidden" id="modal">
+  <div id="modal" class="modal hidden">
     <div class="modal-card">
-      <button class="m-close" id="modal-close">✕</button>
-      <div class="eyebrow" id="m-date"></div>
-      <h2 id="m-title"></h2>
-      <p id="m-body"></p>
+      <div class="modal-top">
+        <div><div id="m-sub" class="m-sub"></div><h2 id="m-title"></h2></div>
+        <button id="m-close" class="icon-btn">✕</button>
+      </div>
+      <div id="m-body" class="m-body"></div>
     </div>
   </div>
 
