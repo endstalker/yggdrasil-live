@@ -1384,6 +1384,215 @@ setInterval(function() {
   };
 })();
 
+
+// === SHOW-INSTALLED-LAUNCHER-VERSION-BOTTOM-LEFT-2027 ===
+(function() {
+  var cachedAppVer = "0.1.1";
+
+  async function resolveInstalledLauncherVersion() {
+    try {
+      var T = window.__TAURI__;
+      if (T && T.app && typeof T.app.getVersion === "function") {
+        var v = await T.app.getVersion();
+        if (v) cachedAppVer = v;
+      }
+    } catch (e) {}
+    updateFooterLauncherVer();
+  }
+
+  function updateFooterLauncherVer() {
+    var en = localStorage.getItem("yg_lang") === "en";
+    var region = en ? "Europe" : "Europa";
+    var targetText = "Launcher v" + cachedAppVer + " • " + region;
+
+    document.querySelectorAll("footer span, footer small, .footer span, .footer small, #foot-ver, #footer-ver").forEach(function(el) {
+      var txt = el.textContent || "";
+      if (txt.indexOf("Chronik v") !== -1 || txt.indexOf("Chronicle v") !== -1 || txt.indexOf("Launcher v") !== -1) {
+        if (el.textContent !== targetText) el.textContent = targetText;
+      }
+    });
+  }
+
+  resolveInstalledLauncherVersion();
+  setInterval(updateFooterLauncherVer, 500);
+})();
+
+
+// === CUSTOM-DARK-FANTASY-INSTALL-WIZARD-2027 ===
+(function() {
+  if (!localStorage.getItem("yg_install_dir")) {
+    localStorage.setItem("yg_install_dir", "C:\\Spiele\\ProjektYggdrasil");
+  }
+
+  function showInstallWizard(onConfirm) {
+    if (document.getElementById("yg-install-wizard")) return;
+    var en = localStorage.getItem("yg_lang") === "en";
+    var curDir = localStorage.getItem("yg_install_dir") || "C:\\Spiele\\ProjektYggdrasil";
+
+    var overlay = document.createElement("div");
+    overlay.id = "yg-install-wizard";
+    overlay.style.cssText =
+      "position:fixed;inset:0;z-index:9800;background:rgba(3,6,12,0.82);backdrop-filter:blur(8px);" +
+      "display:flex;align-items:center;justify-content:center;";
+
+    var card = document.createElement("div");
+    card.style.cssText =
+      "width:460px;background:linear-gradient(180deg,#111827,#070b14);border:1.5px solid #e5b84b;" +
+      "border-radius:12px;padding:22px 24px;box-shadow:0 24px 65px rgba(0,0,0,0.95),0 0 30px rgba(229,184,75,0.2);";
+
+    card.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+        '<span style="color:#ffe082;font-size:11px;font-weight:800;letter-spacing:1px;">◆ YGGDRASIL INSTALLER</span>' +
+        '<button type="button" id="wiz-close" style="background:transparent;border:none;color:#94a3b8;font-size:16px;cursor:pointer;">✕</button>' +
+      '</div>' +
+      '<h2 style="margin:0 0 8px;color:#f8fafc;font-size:18px;font-weight:800;">' + (en ? 'Choose Installation Location' : 'Installationsort wählen') + '</h2>' +
+      '<p style="margin:0 0 16px;color:#94a3b8;font-size:12.5px;line-height:1.45;">' +
+        (en ? 'Select the folder where <b>Yggdrasil</b> should be installed and updated.' : 'Wähle den Ordner aus, in dem <b>Yggdrasil</b> installiert und aktuell gehalten werden soll.') +
+      '</p>' +
+      '<label style="display:block;color:#cbd5e1;font-size:11.5px;font-weight:700;margin-bottom:6px;">' + (en ? 'Installation Folder:' : 'Zielordner:') + '</label>' +
+      '<div style="display:flex;gap:8px;margin-bottom:14px;">' +
+        '<input id="wiz-path" type="text" value="' + curDir + '" style="flex:1;background:#05080f;border:1px solid #334155;color:#f8fafc;padding:9px 11px;border-radius:7px;font-size:12.5px;outline:none;" />' +
+        '<button type="button" id="wiz-browse" class="btn-dark-sm" style="padding:0 13px;white-space:nowrap;">📁 ' + (en ? 'Browse...' : 'Durchsuchen...') + '</button>' +
+      '</div>' +
+      '<label style="display:flex;align-items:center;gap:8px;color:#cbd5e1;font-size:12px;margin-bottom:18px;cursor:pointer;">' +
+        '<input id="wiz-remember" type="checkbox" checked style="accent-color:#e5b84b;width:15px;height:15px;" />' +
+        '<span>' + (en ? 'Remember this path for future updates' : 'Diesen Pfad für zukünftige Updates merken') + '</span>' +
+      '</label>' +
+      '<div style="display:flex;justify-content:flex-end;gap:10px;">' +
+        '<button type="button" id="wiz-cancel" class="btn-dark-sm" style="padding:9px 16px;">' + (en ? 'Cancel' : 'Abbrechen') + '</button>' +
+        '<button type="button" id="wiz-start" class="btn-gold-sm" style="padding:9px 20px;font-weight:800;">⚔ ' + (en ? 'INSTALL NOW' : 'JETZT INSTALLIEREN') + '</button>' +
+      '</div>';
+
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    function closeWiz() { overlay.remove(); }
+    document.getElementById("wiz-close").onclick = closeWiz;
+    document.getElementById("wiz-cancel").onclick = closeWiz;
+
+    document.getElementById("wiz-browse").onclick = async function() {
+      try {
+        var T = window.__TAURI__;
+        if (T && T.dialog && typeof T.dialog.open === "function") {
+          var picked = await T.dialog.open({
+            directory: true,
+            multiple: false,
+            defaultPath: "C:\\",
+            title: en ? "Select Yggdrasil Folder" : "Yggdrasil-Ordner wählen"
+          });
+          if (picked) document.getElementById("wiz-path").value = picked;
+          return;
+        }
+        if (typeof invoke === "function") {
+          var p2 = await invoke("pick_install_dir");
+          if (p2) document.getElementById("wiz-path").value = p2;
+        }
+      } catch (e) {}
+    };
+
+    document.getElementById("wiz-start").onclick = function() {
+      var chosen = document.getElementById("wiz-path").value.trim() || "C:\\Spiele\\ProjektYggdrasil";
+      localStorage.setItem("yg_install_dir", chosen);
+      if (document.getElementById("wiz-remember").checked) {
+        localStorage.setItem("yg_dir_confirmed", "1");
+      }
+      closeWiz();
+      if (typeof onConfirm === "function") onConfirm(chosen);
+    };
+  }
+
+  // Klick auf "INSTALLIEREN" (solange noch nicht installiert) abfangen -> zuerst unseren edlen Installer öffnen!
+  var bypassOnce = false;
+  document.addEventListener("click", function(e) {
+    var btn = e.target.closest("#btn-play");
+    if (!btn || bypassOnce) return;
+    var txt = (btn.textContent || "").toUpperCase();
+    // Nur bei Erstinstallation ("INSTALLIEREN" / "INSTALL") fragen – bei "SPIELEN" oder "AKTUALISIEREN" direkt loslegen
+    if (txt.indexOf("INSTALL") !== -1) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      showInstallWizard(function() {
+        bypassOnce = true;
+        btn.click();
+        setTimeout(function() { bypassOnce = false; }, 300);
+      });
+    }
+  }, true);
+})();
+
+
+// === FIX-MINIMIZE-AND-REMOVE-WHITE-TOOLTIP-2027 ===
+(function() {
+  function cleanBadgesAndMinimize() {
+    document.querySelectorAll(".icon-btn, button").forEach(function(b) {
+      if (b.textContent && b.textContent.indexOf("👥") !== -1) {
+        b.setAttribute("title", "Online");
+      }
+    });
+    var minBtn = document.getElementById("btn-min");
+    if (minBtn && !minBtn.dataset.minWired) {
+      minBtn.dataset.minWired = "1";
+      minBtn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var T = window.__TAURI__;
+        if (T && T.window && typeof T.window.getCurrentWindow === "function") {
+          if (T.core && T.core.invoke) { T.core.invoke("plugin:window|minimize").catch(function(){}); } else { T.window.getCurrentWindow().minimize(); }
+        }
+      };
+    }
+  }
+  cleanBadgesAndMinimize();
+  setInterval(cleanBadgesAndMinimize, 600);
+})();
+
+
+// === FORCE-MINIMIZE-CAPTURE-2027 ===
+document.addEventListener("mousedown", function(e) {
+  var mBtn = e.target.closest("#btn-min");
+  if (mBtn) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    var T = window.__TAURI__;
+    if (T && T.core && T.core.invoke) {
+      T.core.invoke("plugin:window|minimize").catch(function() {});
+    } else if (T && T.window) {
+      T.window.getCurrentWindow().minimize();
+    }
+  }
+}, true);
+
+
+// === REPAIR-GAME-FILES-BUTTON-2027 ===
+(function() {
+  setInterval(function() {
+    var modal = document.getElementById("modal");
+    var body = document.getElementById("m-body");
+    if (!modal || modal.classList.contains("hidden") || !body) return;
+    if (document.getElementById("btn-repair-game")) return;
+    if (body.textContent.indexOf("Installationspfad") === -1 && body.textContent.indexOf("Installation Path") === -1) return;
+
+    var en = localStorage.getItem("yg_lang") === "en";
+    var wrap = document.createElement("div");
+    wrap.style.cssText = "margin-top:14px;padding-top:12px;border-top:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center;";
+    wrap.innerHTML =
+      '<span style="color:#94a3b8;font-size:12px;">' + (en ? 'Corrupted or outdated files?' : 'Beschädigte oder veraltete Spieldateien?') + '</span>' +
+      '<button type="button" id="btn-repair-game" class="btn-dark-sm" style="border-color:#e5b84b66;color:#ffe082;">🔄 ' + (en ? 'Repair & Reinstall' : 'Reparieren & Neu laden') + '</button>';
+    body.appendChild(wrap);
+
+    document.getElementById("btn-repair-game").onclick = function() {
+      var dir = localStorage.getItem("yg_install_dir") || "C:\\Spiele\\ProjektYggdrasil";
+      localStorage.removeItem("yg_installed_ver");
+      modal.classList.add("hidden");
+      var playBtn = document.getElementById("btn-play");
+      if (playBtn) {
+        playBtn.textContent = en ? "UPDATE" : "AKTUALISIEREN";
+        playBtn.click();
+      }
+    };
+  }, 250);
+})();
+
 window.YggI18n = (function() {
   var BASE = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main"].join("/");
   var URLS = { de: BASE + "/manifest.json", en: BASE + "/manifest_en.json" };
