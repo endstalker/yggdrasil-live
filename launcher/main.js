@@ -1095,7 +1095,8 @@ await loadTopRuns();
       var pRes = await client.from("profiles").select("username, status, last_seen").eq("id", otherId).maybeSingle();
       var uname = (pRes.data && pRes.data.username) ? pRes.data.username : "Held";
       var rawStat = (pRes.data && pRes.data.status) ? pRes.data.status : "offline";
-      var lastSeenMs = (pRes.data && pRes.data.last_seen) ? new Date(pRes.data.last_seen).getTime() : 0;
+      var rawLast = pRes.data ? pRes.data.last_seen : null;
+      var lastSeenMs = rawLast ? new Date(rawLast).getTime() : Date.now();
       var isAlive = (Date.now() - lastSeenMs) < 90000;
       var ustat = isAlive ? rawStat : "offline";
 
