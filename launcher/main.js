@@ -918,3 +918,41 @@ rn
     setTimeout(function() { loadLiveManifest(); }, 250);
   }
 })();
+
+
+// === SIDEBAR-MINIMIZE-AND-INSTANT-EN-2027 ===
+(function() {
+  // 1. Rechte Profil-Seitenleiste nach rechts minimierbar machen
+  var sbEl = document.querySelector("aside.sidebar");
+  if (sbEl && !$("btn-toggle-sidebar")) {
+    var tBtn = mk("button", "", "❯");
+    tBtn.id = "btn-toggle-sidebar";
+    tBtn.title = "Profilleiste ein-/ausklappen";
+    sbEl.appendChild(tBtn);
+
+    var isCollapsed = localStorage.getItem("yg_sb_collapsed") === "true";
+    function syncSidebar() {
+      sbEl.classList.toggle("collapsed", isCollapsed);
+      tBtn.textContent = isCollapsed ? "❮" : "❯";
+    }
+    syncSidebar();
+    tBtn.onclick = function() {
+      isCollapsed = !isCollapsed;
+      localStorage.setItem("yg_sb_collapsed", String(isCollapsed));
+      syncSidebar();
+    };
+  }
+
+  // 2. Bei jedem Klick auf DE oder EN in den Einstellungen sofort die gesamte UI + Manifest neu laden
+  document.addEventListener("click", function(e) {
+    var btn = e.target.closest("#m-body button");
+    if (!btn) return;
+    var txt = (btn.textContent || "").trim();
+    if (txt === "EN" || txt === "DE") {
+      setTimeout(function() {
+        if (typeof applyFullLanguage === "function") applyFullLanguage(curLang);
+        loadLiveManifest();
+      }, 30);
+    }
+  });
+})();
