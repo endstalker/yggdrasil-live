@@ -277,7 +277,7 @@ async function loadFriends() {
   for (let i = 0; i < data.length; i++) {
     const row = data[i];
     const otherId = row.user_id === user.id ? row.friend_id : row.user_id;
-    const pRes = await sb.from("profiles").select("username, status").eq("id", otherId).maybeSingle();
+    const pRes = await sb.from("profiles").select("username, status, last_seen").eq("id", otherId).maybeSingle();
     const prof = pRes.data;
     const item = mk("div", "friend-row");
     item.append(mk("span", "", (prof && prof.status === "online" ? "🟢 " : "⚫ ") + (prof ? prof.username : "Held")), mk("small", "", "💬"));
@@ -1092,9 +1092,12 @@ await loadTopRuns();
       var isOutgoingPending = (itemRow.status === "pending" && itemRow.user_id === me.id);
       var otherId = itemRow.user_id === me.id ? itemRow.friend_id : itemRow.user_id;
 
-      var pRes = await client.from("profiles").select("username, status").eq("id", otherId).maybeSingle();
+      var pRes = await client.from("profiles").select("username, status, last_seen").eq("id", otherId).maybeSingle();
       var uname = (pRes.data && pRes.data.username) ? pRes.data.username : "Held";
-      var ustat = (pRes.data && pRes.data.status) ? pRes.data.status : "offline";
+      var rawStat = (pRes.data && pRes.data.status) ? pRes.data.status : "offline";
+      var lastSeenMs = (pRes.data && pRes.data.last_seen) ? new Date(pRes.data.last_seen).getTime() : 0;
+      var isAlive = (Date.now() - lastSeenMs) < 35000;
+      var ustat = isAlive ? rawStat : "offline";
 
       if (isIncomingPending) {
         showInviteBanner(itemRow, uname);
@@ -1238,6 +1241,16 @@ await loadTopRuns();
     }
   }, 2000);
 })();
+
+
+// === LIVE-PRESENCE-HEARTBEAT-2027 ===
+setInterval(function() {
+  var client = window.ygSb || (typeof sb !== "undefined" ? sb : null);
+  var me = window.ygCurrentUser || (typeof user !== "undefined" ? user : null);
+  if (client && me) {
+    client.from("profiles").update({ last_seen: new Date().toISOString() }).eq("id", me.id).then(function() {});
+  }
+}, 15000);
 
 window.YggI18n = (function() {
   var BASE = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main"].join("/");
