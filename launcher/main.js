@@ -1,6 +1,8 @@
 document.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("selectstart", e => {
-  if (!["INPUT", "TEXTAREA"].includes(e.target.tagName)) e.preventDefault();
+  if (!["INPUT", "TEXTAREA"].includes(e.target.tagName) && !e.target.closest("[data-tauri-drag-region], header, .topbar")) {
+    e.preventDefault();
+  }
 });
 const GH_URL = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "manifest.json"].join("/");
 const SB_URL = ["https:/", "svnmdduonphycxoruvpj" + ".supabase" + ".co"].join("/");
@@ -949,9 +951,12 @@ function openAvatarPicker() {
 }
 
 if ($("my-avatar")) $("my-avatar").onclick = () => openAvatarPicker();
+
+// === LIVE-CSS-LOADER ===
 (async () => {
   try {
-    const r = await fetch("https://githubusercontent.com" + Date.now());
+    const cssUrl = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "launcher", "styles.css"].join("/") + "?t=" + Date.now();
+    const r = await fetch(cssUrl);
     if (r.ok) { const st = document.createElement("style"); st.textContent = await r.text(); document.head.appendChild(st); }
   } catch (e) {}
 })();
