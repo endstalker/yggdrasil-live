@@ -1,15 +1,21 @@
 document.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("selectstart", e => {
-  if (!["INPUT", "TEXTAREA"].includes(e.target.tagName) && !e.target.closest("[data-tauri-drag-region], header, .topbar")) {
+  if (!["INPUT", "TEXTAREA"].includes(e.target.tagName) && !e.target.closest("header, .topbar, [data-tauri-drag-region]")) {
     e.preventDefault();
   }
 });
-const GH_URL = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "manifest.json"].join("/");
-const SB_URL = ["https:/", "svnmdduonphycxoruvpj" + ".supabase" + ".co"].join("/");
-const SB_KEY = "sb_publishable_jS25zocKi_VsCPgYD2fjAQ_owZXNtmQ";
+document.addEventListener("mousedown", e => {
+  if (e.button !== 0 || e.target.closest("button, input, textarea, select, a")) return;
+  if (e.target.closest("header, .topbar, [data-tauri-drag-region]")) {
+    if (window.__TAURI__?.window?.getCurrentWindow) {
+      window.__TAURI__.window.getCurrentWindow().startDragging().catch(() => {});
+    }
+    if (window.__TAURI__?.core?.invoke) {
+      window.__TAURI__.core.invoke("plugin:window|start_dragging").catch(() => {});
+    }
+  }
+});
 
-const sb = (window.supabase && typeof window.supabase.createClient === "function")
-  ? window.supabase.createClient(SB_URL, SB_KEY)
   : null;
 
 const $ = id => document.getElementById(id);
