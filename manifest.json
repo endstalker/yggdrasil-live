@@ -35,10 +35,26 @@
       "version": "1.2.1",
       "date": "31. Dez 2026",
       "changes": [
-        { "type": "NEU", "text": "Ruhmeshalle 2.0: Einmaliger Heldeneintrag mit automatischem Bestzeit-Update" },
-        { "type": "NEU", "text": "Launcher-Bestenliste: Die Top 3 schnellsten Durchgänge live auf der Startseite" },
-        { "type": "WELT", "text": "7-Akte-Vorab-Chronik: Begehbare Häuser, Dorfbewohner-Quests & Endboss Knochenweber" },
-        { "type": "KAMPF", "text": "Runen-Talentbaum [T] mit 6 freischaltbaren Fähigkeiten & Perfect-Parry-System" }
+        {
+          "type": "FIX",
+          "text": "Englische und Deutsche Sprachauswahl behoben.\nDie Sprachauswahl sind unter Einstellungen zu ändern."
+        },
+        {
+          "type": "NEU",
+          "text": "Ruhmeshalle 2.0: Einmaliger Heldeneintrag mit automatischem Bestzeit-Update"
+        },
+        {
+          "type": "NEU",
+          "text": "Launcher-Bestenliste: Die Top 3 schnellsten Durchgänge live auf der Startseite"
+        },
+        {
+          "type": "WELT",
+          "text": "7-Akte-Vorab-Chronik: Begehbare Häuser, Dorfbewohner-Quests & Endboss Knochenweber"
+        },
+        {
+          "type": "KAMPF",
+          "text": "Runen-Talentbaum [T] mit 6 freischaltbaren Fähigkeiten & Perfect-Parry-System"
+        }
       ]
     }
   ],
