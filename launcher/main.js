@@ -928,16 +928,142 @@ applyLauncherLang(curLang);
 })();rn
 
 
-// === CLEAN-SETTINGS-HOOK ===
-if (typeof applyRealmTheme === "function") applyRealmTheme();
-if ($("my-avatar") && typeof openAvatarPicker === "function") {
-  $("my-avatar").style.cursor = "pointer";
-  $("my-avatar").onclick = () => openAvatarPicker();
+
+
+// === FORCE-3TAB-SETTINGS ===
+curLang = localStorage.getItem("yg_lang") || "de";
+minOnPlay = localStorage.getItem("yg_minplay") === "true";
+settingsTab = "general";
+
+var YGG_I18N = {
+  de: { setTitle: "EINSTELLUNGEN", tabGen: "Allgemein", tabUpd: "Updates & Spiel", tabAud: "Audio & Effekte", langLbl: "Launcher-Sprache", langSub: "Ändert die Sprache der Benutzeroberfläche sofort.", minLbl: "Launcher beim Spielstart minimieren", minSub: "Spart Ressourcen, während Yggdrasil läuft.", colLbl: "Launcher-Akzentfarbe", colSub: "Wähle das Farbschema der Benutzeroberfläche.", dirLbl: "Installationsordner", regLbl: "Spielregion", logout: "Abmelden" },
+  en: { setTitle: "SETTINGS", tabGen: "General", tabUpd: "Updates & Game", tabAud: "Audio & Effects", langLbl: "Launcher Language", langSub: "Changes the user interface language immediately.", minLbl: "Minimize launcher on game launch", minSub: "Saves resources while Yggdrasil is running.", colLbl: "Launcher Accent Color", colSub: "Choose the color theme of the user interface.", dirLbl: "Install Folder", regLbl: "Game Region", logout: "Log Out" }
+};
+
+function openYggSettings() {
+  var t = YGG_I18N[curLang] || YGG_I18N.de;
+  showModal(t.setTitle, "YGGDRASIL LAUNCHER • V1.2.1", "");
+  var body = $("m-body");
+  if (!body) return;
+  body.replaceChildren();
+
+  var shell = document.createElement("div");
+  shell.style.cssText = "display:grid;grid-template-columns:165px 1fr;gap:16px;margin-top:10px;min-height:195px;";
+
+  var nav = document.createElement("div");
+  nav.style.cssText = "display:flex;flex-direction:column;gap:6px;border-right:1px solid rgba(255,255,255,0.08);padding-right:12px;";
+  [
+    { id: "general", label: "⚙ " + t.tabGen },
+    { id: "updates", label: "⬇ " + t.tabUpd },
+    { id: "audio",   label: "🔊 " + t.tabAud }
+  ].forEach(function(item) {
+    var b = document.createElement("button");
+    b.textContent = item.label;
+    var act = settingsTab === item.id;
+    b.style.cssText = "text-align:left;padding:9px 11px;border-radius:6px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid " +
+      (act ? "rgba(229,184,75,0.6)" : "transparent") + ";background:" + (act ? "rgba(229,184,75,0.16)" : "transparent") + ";color:" + (act ? "#ffe082" : "#94a3b8") + ";";
+    b.onclick = function() { settingsTab = item.id; openYggSettings(); };
+    nav.appendChild(b);
+  });
+
+  var pane = document.createElement("div");
+  pane.style.cssText = "display:flex;flex-direction:column;justify-content:space-between;";
+  var top = document.createElement("div");
+
+  if (settingsTab === "general") {
+    // Sprache DE / EN
+    var lRow = document.createElement("div");
+    lRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.07);";
+    var lTxt = document.createElement("div");
+    lTxt.innerHTML = "<div style='color:#f8fafc;font-weight:700;font-size:13px;'>" + t.langLbl + "</div><div style='color:#94a3b8;font-size:11.5px;margin-top:2px;'>" + t.langSub + "</div>";
+    var btns = document.createElement("div");
+    btns.style.cssText = "display:flex;gap:6px;";
+    ["de", "en"].forEach(function(code) {
+      var lb = document.createElement("button");
+      lb.textContent = code.toUpperCase();
+      var act = curLang === code;
+      lb.style.cssText = "padding:5px 11px;border-radius:5px;font-weight:800;font-size:12px;cursor:pointer;border:1px solid " +
+        (act ? "#e5b84b" : "rgba(255,255,255,0.15)") + ";background:" + (act ? "#e5b84b" : "#0f172a") + ";color:" + (act ? "#090d16" : "#cbd5e1") + ";";
+      lb.onclick = function() { curLang = code; localStorage.setItem("yg_lang", code); openYggSettings(); };
+      btns.appendChild(lb);
+    });
+    lRow.append(lTxt, btns);
+    top.appendChild(lRow);
+
+    // Akzentfarbe
+    var cRow = document.createElement("div");
+    cRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.07);";
+    var cTxt = document.createElement("div");
+    cTxt.innerHTML = "<div style='color:#f8fafc;font-weight:700;font-size:13px;'>" + t.colLbl + "</div><div style='color:#94a3b8;font-size:11.5px;margin-top:2px;'>" + t.colSub + "</div>";
+    var dots = document.createElement("div");
+    dots.style.cssText = "display:flex;gap:8px;";
+    var curRealm = localStorage.getItem("yg_realm") || "sylvari";
+    [
+      { id: "sylvari", col: "#10b981" },
+      { id: "ignis",   col: "#f97316" },
+      { id: "undinen", col: "#0ea5e9" },
+      { id: "umbra",   col: "#a855f7" }
+    ].forEach(function(th) {
+      var dot = document.createElement("button");
+      var isSel = curRealm === th.id;
+      dot.style.cssText = "width:22px;height:22px;border-radius:50%;background:" + th.col + ";cursor:pointer;" +
+        (isSel ? "border:2px solid #fff;box-shadow:0 0 10px " + th.col + ";" : "border:2px solid rgba(255,255,255,0.2);opacity:0.75;");
+      dot.onclick = function() { localStorage.setItem("yg_realm", th.id); document.body.className = "theme-" + th.id; openYggSettings(); };
+      dots.appendChild(dot);
+    });
+    cRow.append(cTxt, dots);
+    top.appendChild(cRow);
+  } else if (settingsTab === "updates") {
+    var dirRow = document.createElement("div");
+    dirRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:12px;";
+    var dl = document.createElement("span"); dl.textContent = t.dirLbl; dl.style.color = "#cbd5e1";
+    var db = document.createElement("button");
+    var curDir = localStorage.getItem("yg_install_dir") || "C:\\Spiele\\ProjektYggdrasil";
+    db.textContent = "📁 " + curDir;
+    db.style.cssText = "padding:4px 10px;border-radius:5px;background:#0f172a;border:1px solid rgba(229,184,75,0.4);color:#ffe082;font-size:11.5px;cursor:pointer;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+    db.onclick = async function() {
+      if (window.__TAURI__?.core?.invoke) {
+        var picked = await window.__TAURI__.core.invoke("pick_install_dir");
+        if (picked) localStorage.setItem("yg_install_dir", picked);
+      }
+      openYggSettings();
+    };
+    dirRow.append(dl, db);
+    top.appendChild(dirRow);
+
+    var regRow = document.createElement("div");
+    regRow.style.cssText = "display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:12px;";
+    regRow.innerHTML = "<span style='color:#cbd5e1;'>" + t.regLbl + "</span><span style='color:#ffe082;'>Europa (EU-Central)</span>";
+    top.appendChild(regRow);
+  } else {
+    var audRow = document.createElement("div");
+    audRow.style.cssText = "padding:10px 0;color:#cbd5e1;font-size:12.5px;";
+    audRow.textContent = "🔊 Runen-UI-Effekte sind aktiv (über das Lautsprecher-Symbol oben rechts stummschaltbar).";
+    top.appendChild(audRow);
+  }
+
+  pane.appendChild(top);
+
+  // Zentrierter Abmelde-Button unten im Einstellungsmenü
+  var foot = document.createElement("div");
+  foot.style.cssText = "margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;justify-content:center;";
+  var outBtn = document.createElement("button");
+  outBtn.textContent = "🚪 " + t.logout;
+  outBtn.style.cssText = "padding:7px 22px;border-radius:6px;background:rgba(153,27,27,0.45);border:1px solid rgba(239,68,68,0.7);color:#fca5a5;font-weight:700;font-size:12px;cursor:pointer;";
+  outBtn.onclick = function() {
+    if ($("modal")) $("modal").classList.add("hidden");
+    if ($("btn-logout")) $("btn-logout").click();
+  };
+  foot.appendChild(outBtn);
+  pane.appendChild(foot);
+
+  shell.append(nav, pane);
+  body.appendChild(shell);
 }
-if ($("btn-settings") && typeof renderSettingsContent === "function") {
-  $("btn-settings").onclick = () => {
+
+if ($("btn-settings")) {
+  $("btn-settings").onclick = function() {
     settingsTab = "general";
-    showModal((I18N[curLang] || I18N.de).setTitle, "YGGDRASIL LAUNCHER • V1.2.1", "");
-    renderSettingsContent();
+    openYggSettings();
   };
 }
