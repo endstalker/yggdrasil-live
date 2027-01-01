@@ -1013,6 +1013,133 @@ await loadTopRuns();
   }, 1000);
 })();
 
+
+// === ROCK-SOLID-FRIENDS-AND-FLOATING-CHAT-2027 ===
+(function() {
+  var shownPopups = {};
+
+  function openFloatingChatFor(friendId, friendName) {
+    if (typeof activeChatFriend !== "undefined") activeChatFriend = { id: friendId, name: friendName };
+    window.ygActiveChatId = friendId;
+    var panel = document.getElementById("chat-panel");
+    var title = document.getElementById("chat-with");
+    if (title) title.textContent = "💬 " + friendName;
+    if (panel) panel.classList.remove("hidden");
+    if (typeof loadMessages === "function") loadMessages();
+  }
+
+  function showInviteBanner(row, senderName) {
+    if (shownPopups[row.id] || document.getElementById("yg-inv-" + row.id)) return;
+    shownPopups[row.id] = true;
+    var en = localStorage.getItem("yg_lang") === "en";
+    var pop = document.createElement("div");
+    pop.id = "yg-inv-" + row.id;
+    pop.style.cssText = "position:fixed;right:24px;bottom:76px;width:320px;z-index:9999;background:linear-gradient(180deg,#111827,#070b14);border:1.5px solid #e5b84b;border-radius:10px;padding:14px 16px;box-shadow:0 16px 45px rgba(0,0,0,0.92);";
+    pop.innerHTML =
+      '<div style="color:#ffe082;font-size:11px;font-weight:800;margin-bottom:4px;">⚔ ' + (en ? "FRIEND REQUEST" : "FREUNDSCHAFTSANFRAGE") + '</div>' +
+      '<div style="color:#f8fafc;font-size:13px;margin-bottom:12px;"><b>' + senderName + '</b> ' + (en ? "wants to add you." : "möchte dich als Freund hinzufügen.") + '</div>' +
+      '<div style="display:flex;gap:8px;">' +
+        '<button type="button" id="yg-acc-' + row.id + '" class="btn-gold-sm" style="flex:1;padding:7px;">✔ ' + (en ? "Accept" : "Annehmen") + '</button>' +
+        '<button type="button" id="yg-ign-' + row.id + '" class="btn-dark-sm" style="flex:1;padding:7px;color:#f87171;">✕ ' + (en ? "Ignore" : "Ignorieren") + '</button>' +
+      '</div>';
+    document.body.appendChild(pop);
+
+    document.getElementById("yg-acc-" + row.id).onclick = async function() {
+      pop.remove();
+      var client = window.ygSb || (typeof sb !== "undefined" ? sb : null);
+      if (client) await client.from("friendships").update({ status: "accepted" }).eq("id", row.id);
+      syncSocialFull();
+    };
+    document.getElementById("yg-ign-" + row.id).onclick = async function() {
+      pop.remove();
+      var client = window.ygSb || (typeof sb !== "undefined" ? sb : null);
+      if (client) await client.from("friendships").delete().eq("id", row.id);
+      syncSocialFull();
+    };
+  }
+
+  async function syncSocialFull() {
+    var client = window.ygSb || (typeof sb !== "undefined" ? sb : null);
+    var me = window.ygCurrentUser || (typeof user !== "undefined" ? user : null);
+    var fl = document.getElementById("friend-list");
+    if (!client || !me || !fl) return;
+
+    var en = localStorage.getItem("yg_lang") === "en";
+
+    // Alle Freundschaften abrufen, an denen ich beteiligt bin
+    var r1 = await client.from("friendships").select("*").eq("user_id", me.id);
+    var r2 = await client.from("friendships").select("*").eq("friend_id", me.id);
+    var allRows = [].concat(r1.data || [], r2.data || []);
+
+    // Duplikate vermeiden
+    var seenPair = {};
+    var uniqueRows = [];
+    for (var i = 0; i < allRows.length; i++) {
+      var rw = allRows[i];
+      var other = rw.user_id === me.id ? rw.friend_id : rw.user_id;
+      if (!seenPair[other]) {
+        seenPair[other] = true;
+        uniqueRows.push(rw);
+      }
+    }
+
+    var frag = document.createDocumentFragment();
+    var onlineCount = 0;
+
+    for (var k = 0; k < uniqueRows.length; k++) {
+      var itemRow = uniqueRows[k];
+      var isIncomingPending = (itemRow.status === "pending" && itemRow.friend_id === me.id);
+      var isOutgoingPending = (itemRow.status === "pending" && itemRow.user_id === me.id);
+      var otherId = itemRow.user_id === me.id ? itemRow.friend_id : itemRow.user_id;
+
+      var pRes = await client.from("profiles").select("username, status").eq("id", otherId).maybeSingle();
+      var uname = (pRes.data && pRes.data.username) ? pRes.data.username : "Held";
+      var ustat = (pRes.data && pRes.data.status) ? pRes.data.status : "offline";
+
+      if (isIncomingPending) {
+        showInviteBanner(itemRow, uname);
+        continue;
+      }
+
+      var div = document.createElement("div");
+      if (isOutgoingPending) {
+        div.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px 10px;margin-top:6px;border-radius:7px;background:rgba(15,23,42,0.55);border:1px dashed #334155;opacity:0.55;cursor:not-allowed;font-size:12.5px;";
+        div.innerHTML = '<span style="color:#94a3b8;">👤 ' + uname + '</span><small style="color:#fbbf24;font-weight:700;">⏳ ' + (en ? "Pending" : "Ausstehend") + '</small>';
+      } else {
+        if (ustat === "online") onlineCount++;
+        var dot = (ustat === "online") ? "🟢" : ((ustat === "away" || ustat === "afk") ? "🟡" : "⚫");
+        div.className = "friend-row";
+        div.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px 10px;margin-top:6px;border-radius:7px;background:rgba(15,23,42,0.85);border:1px solid rgba(229,184,75,0.28);cursor:pointer;font-size:13px;";
+        div.innerHTML = '<span style="color:#f8fafc;font-weight:600;">' + dot + ' ' + uname + '</span><span style="color:#ffe082;">💬</span>';
+        (function(fid, fn) {
+          div.onclick = function() { openFloatingChatFor(fid, fn); };
+        })(otherId, uname);
+      }
+      frag.appendChild(div);
+    }
+
+    if (!frag.childNodes.length) {
+      var empty = document.createElement("small");
+      empty.style.color = "#64748b";
+      empty.textContent = en ? "No friends added yet." : "Noch keine Freunde hinzugefügt.";
+      frag.appendChild(empty);
+    }
+
+    fl.replaceChildren(frag);
+    fl.style.display = "block";
+
+    // Zähler oben in der Leiste aktualisieren (👥 1)
+    document.querySelectorAll(".icon-btn").forEach(function(b) {
+      if (b.textContent && b.textContent.indexOf("👥") !== -1) {
+        b.textContent = "👥 " + onlineCount;
+      }
+    });
+  }
+
+  setInterval(syncSocialFull, 3500);
+  setTimeout(syncSocialFull, 900);
+})();
+
 window.YggI18n = (function() {
   var BASE = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main"].join("/");
   var URLS = { de: BASE + "/manifest.json", en: BASE + "/manifest_en.json" };
