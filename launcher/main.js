@@ -769,118 +769,166 @@ applyFullLanguage(curLang);
 
 }
 
-// === EPIC-ACTION-BGM-2027 ===
+rn
+// === ORCHESTRAL-BOSS-BGM-AND-UPGRADE-2027 ===
 (function() {
   var actCtx = null;
   var masterGain = null;
+  var reverbNode = null;
   var isPlaying = false;
   var stepTimer = null;
   var step = 0;
 
+  function getVol() {
+    var saved = localStorage.getItem("yg_vol");
+    return saved !== null ? Math.max(0, Math.min(1, parseFloat(saved))) : 0.65;
+  }
   function isSoundOn() {
-    return localStorage.getItem("yg_sfx") !== "false";
+    return localStorage.getItem("yg_sfx") !== "false" && getVol() > 0.01;
   }
 
-  // Kriegstrommel / Taiko-Kick
-  function triggerWarDrum(now, heavy) {
+  window.setLauncherVolume = function(val01) {
+    var v = Math.max(0, Math.min(1, Number(val01)));
+    localStorage.setItem("yg_vol", String(v));
+    if (masterGain && actCtx) {
+      masterGain.gain.setTargetAtTime(isSoundOn() ? (v * 0.75) : 0.0001, actCtx.currentTime, 0.08);
+    }
+    if (v > 0.01 && localStorage.getItem("yg_sfx") === "false") {
+      localStorage.setItem("yg_sfx", "true");
+    }
+    if (isSoundOn() && !isPlaying) startOrchestralBgm();
+  };
+
+  // Synthetischer Kathedralen-/Höhlen-Hall für echten Orchester-Klang
+  function buildHallReverb(ctx) {
+    var len = ctx.sampleRate * 1.8;
+    var imp = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (var ch = 0; ch < 2; ch++) {
+      var d = imp.getChannelData(ch);
+      for (var i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+      }
+    }
+    var conv = ctx.createConvolver();
+    conv.buffer = imp;
+    return conv;
+  }
+
+  // Wuchtige Kriegstrommel + Sub-Impact
+  function playTaiko(now, accent) {
     if (!actCtx || !masterGain) return;
     var osc = actCtx.createOscillator();
     var gain = actCtx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(heavy ? 125 : 95, now);
-    osc.frequency.exponentialRampToValueAtTime(34, now + (heavy ? 0.28 : 0.18));
+    osc.frequency.setValueAtTime(accent ? 145 : 102, now);
+    osc.frequency.exponentialRampToValueAtTime(32, now + (accent ? 0.36 : 0.22));
 
-    gain.gain.setValueAtTime(heavy ? 0.55 : 0.32, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + (heavy ? 0.32 : 0.20));
+    gain.gain.setValueAtTime(accent ? 0.75 : 0.42, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + (accent ? 0.38 : 0.24));
 
     osc.connect(gain);
     gain.connect(masterGain);
+    if (reverbNode && accent) gain.connect(reverbNode);
     osc.start(now);
-    osc.stop(now + 0.34);
+    osc.stop(now + 0.40);
   }
 
-  // Metallischer Percussion-Hit
-  function triggerSteelHit(now) {
+  // Metallischer Schwert-/Amboss-Schlag
+  function playAnvilHit(now, bright) {
     if (!actCtx || !masterGain) return;
-    var bufferSize = actCtx.sampleRate * 0.08;
-    var buffer = actCtx.createBuffer(1, bufferSize, actCtx.sampleRate);
-    var data = buffer.getChannelData(0);
-    for (var i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (actCtx.sampleRate * 0.02));
+    var len = Math.floor(actCtx.sampleRate * 0.11);
+    var buf = actCtx.createBuffer(1, len, actCtx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (actCtx.sampleRate * 0.025));
     }
-    var noise = actCtx.createBufferSource();
-    noise.buffer = buffer;
+    var src = actCtx.createBufferSource();
+    src.buffer = buf;
 
-    var filter = actCtx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.setValueAtTime(2400, now);
+    var flt = actCtx.createBiquadFilter();
+    flt.type = "bandpass";
+    flt.frequency.setValueAtTime(bright ? 3400 : 1900, now);
+    flt.Q.setValueAtTime(2.5, now);
 
     var gain = actCtx.createGain();
-    gain.gain.setValueAtTime(0.14, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    gain.gain.setValueAtTime(bright ? 0.22 : 0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
 
-    noise.connect(filter);
-    filter.connect(gain);
+    src.connect(flt);
+    flt.connect(gain);
     gain.connect(masterGain);
-    noise.start(now);
+    if (reverbNode) gain.connect(reverbNode);
+    src.start(now);
   }
 
-  // Pulsierender Action-Ostinato-Bass (Sawtooth + Tiefpass)
-  function triggerActionBass(now, freq) {
-    if (!actCtx || !masterGain) return;
-    var osc = actCtx.createOscillator();
-    var filter = actCtx.createBiquadFilter();
-    var gain = actCtx.createGain();
-
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(freq, now);
-
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(520, now);
-    filter.frequency.exponentialRampToValueAtTime(160, now + 0.19);
-
-    gain.gain.setValueAtTime(0.24, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
-
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(masterGain);
-    osc.start(now);
-    osc.stop(now + 0.22);
-  }
-
-  // Heroische Streicher- / Horn-Lead-Melodie
-  function triggerHeroLead(now, freq, dur) {
+  // Treibende Streicher-Staccatos (Spiccato Strings)
+  function playSpiccatoString(now, freq) {
     if (!actCtx || !masterGain) return;
     var osc1 = actCtx.createOscillator();
     var osc2 = actCtx.createOscillator();
-    var filter = actCtx.createBiquadFilter();
+    var flt = actCtx.createBiquadFilter();
     var gain = actCtx.createGain();
 
     osc1.type = "sawtooth";
-    osc2.type = "triangle";
+    osc2.type = "sawtooth";
     osc1.frequency.setValueAtTime(freq, now);
-    osc2.frequency.setValueAtTime(freq * 1.003, now); // leichter Chor-Effekt
+    osc2.frequency.setValueAtTime(freq * 1.005, now);
 
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(1350, now);
+    flt.type = "lowpass";
+    flt.frequency.setValueAtTime(980, now);
+    flt.frequency.exponentialRampToValueAtTime(240, now + 0.18);
 
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.16, now + 0.06);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    gain.gain.linearRampToValueAtTime(0.26, now + 0.018);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
 
-    osc1.connect(filter);
-    osc2.connect(filter);
-    filter.connect(gain);
+    osc1.connect(flt);
+    osc2.connect(flt);
+    flt.connect(gain);
     gain.connect(masterGain);
-
     osc1.start(now);
     osc2.start(now);
-    osc1.stop(now + dur + 0.02);
-    osc2.stop(now + dur + 0.02);
+    osc1.stop(now + 0.21);
+    osc2.stop(now + 0.21);
   }
 
-  function startEpicActionBgm() {
+  // Episches Kriegshorn / Orchester-Lead mit Hall
+  function playEpicHorn(now, freq, dur) {
+    if (!actCtx || !masterGain) return;
+    var osc1 = actCtx.createOscillator();
+    var osc2 = actCtx.createOscillator();
+    var osc3 = actCtx.createOscillator();
+    var flt = actCtx.createBiquadFilter();
+    var gain = actCtx.createGain();
+
+    osc1.type = "sawtooth";
+    osc2.type = "sawtooth";
+    osc3.type = "triangle";
+    osc1.frequency.setValueAtTime(freq, now);
+    osc2.frequency.setValueAtTime(freq * 0.996, now);
+    osc3.frequency.setValueAtTime(freq * 0.5, now); // Oktave tiefer für Druck
+
+    flt.type = "lowpass";
+    flt.frequency.setValueAtTime(420, now);
+    flt.frequency.linearRampToValueAtTime(1850, now + 0.16);
+    flt.frequency.exponentialRampToValueAtTime(750, now + dur);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.22, now + 0.09);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    osc1.connect(flt);
+    osc2.connect(flt);
+    osc3.connect(flt);
+    flt.connect(gain);
+    gain.connect(masterGain);
+    if (reverbNode) gain.connect(reverbNode);
+
+    osc1.start(now); osc2.start(now); osc3.start(now);
+    osc1.stop(now + dur + 0.04); osc2.stop(now + dur + 0.04); osc3.stop(now + dur + 0.04);
+  }
+
+  function startOrchestralBgm() {
     if (isPlaying || !isSoundOn()) return;
     try {
       var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -889,48 +937,54 @@ applyFullLanguage(curLang);
       if (actCtx.state === "suspended") actCtx.resume();
 
       masterGain = actCtx.createGain();
-      masterGain.gain.setValueAtTime(0.45, actCtx.currentTime);
+      masterGain.gain.setValueAtTime(getVol() * 0.75, actCtx.currentTime);
       masterGain.connect(actCtx.destination);
 
-      // 16-Step Action-Sequencer (D-Moll Epic Battle Theme @ ~128 BPM -> 234ms pro Achtel)
-      var bassPattern = [
-        73.42, 73.42, 87.31, 73.42, 98.00, 98.00, 110.00, 87.31,
-        65.41, 65.41, 73.42, 65.41, 87.31, 82.41, 73.42,  65.41
+      reverbNode = buildHallReverb(actCtx);
+      var revGain = actCtx.createGain();
+      revGain.gain.setValueAtTime(0.38, actCtx.currentTime);
+      reverbNode.connect(revGain);
+      revGain.connect(masterGain);
+
+      // 32-Step Orchestral Boss-Theme (132 BPM -> 215ms pro Achtel)
+      var bassSeq = [
+        73.42, 73.42, 73.42, 87.31, 73.42, 73.42, 98.00, 87.31,
+        58.27, 58.27, 58.27, 73.42, 65.41, 65.41, 82.41, 73.42,
+        73.42, 73.42, 87.31, 98.00, 110.00, 98.00, 87.31, 73.42,
+        65.41, 65.41, 73.42, 82.41, 87.31, 82.41, 73.42, 65.41
       ];
-      var leadPattern = [
-        293.66, 0, 349.23, 0, 440.00, 0, 523.25, 493.88,
-        440.00, 0, 349.23, 0, 392.00, 0, 329.63, 0
+      var hornSeq = [
+        293.66, 0, 0, 349.23, 440.00, 0, 523.25, 493.88,
+        466.16, 0, 0, 440.00, 392.00, 0, 329.63, 0,
+        293.66, 0, 349.23, 0, 440.00, 0, 587.33, 523.25,
+        493.88, 0, 440.00, 0, 392.00, 349.23, 329.63, 0
       ];
 
       isPlaying = true;
       stepTimer = setInterval(function() {
         if (!actCtx || !isSoundOn() || actCtx.state !== "running") return;
         var now = actCtx.currentTime;
-        var idx = step % 16;
+        var idx = step % 32;
 
-        // Kriegstrommel auf 1, 3, 5, 7... + Doppel-Schlag auf 14 & 15
-        if (idx % 2 === 0 || idx === 13 || idx === 15) {
-          triggerWarDrum(now, idx % 4 === 0);
+        if (idx % 2 === 0 || idx === 15 || idx === 29 || idx === 31) {
+          playTaiko(now, idx % 4 === 0);
         }
-        // Schwert-Percussion auf Off-Beats
-        if (idx % 2 === 1) {
-          triggerSteelHit(now);
+        if (idx % 2 === 1 || idx === 14 || idx === 30) {
+          playAnvilHit(now, idx % 4 === 3);
         }
-        // Treibender Ostinato-Bass auf jedem Step
-        triggerActionBass(now, bassPattern[idx]);
+        playSpiccatoString(now, bassSeq[idx]);
 
-        // Heroische Melodie
-        if (leadPattern[idx] > 0) {
-          triggerHeroLead(now, leadPattern[idx], 0.44);
+        if (hornSeq[idx] > 0) {
+          playEpicHorn(now, hornSeq[idx], 0.56);
         }
         step++;
-      }, 230);
+      }, 215);
     } catch (e) {}
   }
 
   document.addEventListener("pointerdown", function() {
     if (isSoundOn()) {
-      if (!isPlaying) startEpicActionBgm();
+      if (!isPlaying) startOrchestralBgm();
       else if (actCtx && actCtx.state === "suspended") actCtx.resume();
     }
   });
@@ -941,14 +995,88 @@ applyFullLanguage(curLang);
     mb.onclick = function(ev) {
       if (prevClick) prevClick.call(this, ev);
       if (isSoundOn()) {
-        if (!isPlaying) startEpicActionBgm();
+        if (!isPlaying) startOrchestralBgm();
         else if (actCtx && masterGain) {
           actCtx.resume();
-          masterGain.gain.setTargetAtTime(0.45, actCtx.currentTime, 0.15);
+          masterGain.gain.setTargetAtTime(getVol() * 0.75, actCtx.currentTime, 0.12);
         }
-      } else if (actCtx && masterGain) {
-        masterGain.gain.setTargetAtTime(0.0001, actCtx.currentTime, 0.12);
-      }
-    };
-  }
+} else if (actCtx && masterGain) {
+masterGain.gain.setTargetAtTime(0.0001, actCtx.currentTime, 0.1);
+}
+};
+}
+// Lautstärke-Regler direkt in den Einstellungen ("Audio & Effekte") einbinden
+var prevSettings = renderSettings;
+renderSettings = function() {
+prevSettings();
+if (settingsTab === "audio") {
+var body = $("m-body");
+var paneTop = body ? body.querySelector("div > div:nth-child(2) > div") : null;
+if (paneTop) {
+var de = curLang !== "en";
+var row = mk("div");
+row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);margin-top:6px;";
+var lbl = mk("span", "", de ? "🎵 Gesamtlautstärke" : "🎵 Master Volume");
+lbl.style.cssText = "color:#f8fafc;font-weight:700;font-size:12.5px;";
+var ctrl = mk("div");
+ctrl.style.cssText = "display:flex;align-items:center;gap:10px;";
+var pct = mk("span", "", Math.round(getVol() * 100) + "%");
+pct.style.cssText = "color:#ffe082;font-weight:800;font-size:12px;min-width:38px;text-align:right;";
+var slider = document.createElement("input");
+slider.type = "range";
+slider.min = "0";
+slider.max = "100";
+slider.value = String(Math.round(getVol() * 100));
+slider.className = "ygg-slider";
+slider.oninput = function() {
+var v = Number(slider.value) / 100;
+pct.textContent = slider.value + "%";
+window.setLauncherVolume(v);
+};
+ctrl.append(slider, pct);
+row.append(lbl, ctrl);
+paneTop.appendChild(row);
+}
+}
+};
+// Subtile schwebende Weltenbaum-Goldpartikel auf .stage
+var stage = document.querySelector(".stage");
+if (stage && !$("ygg-particles")) {
+var cvs = document.createElement("canvas");
+cvs.id = "ygg-particles";
+stage.prepend(cvs);
+var pCtx = cvs.getContext("2d");
+var pts = [];
+for (var p = 0; p < 28; p++) {
+pts.push({
+x: Math.random() * 1000,
+y: Math.random() * 600,
+r: 1 + Math.random() * 2.1,
+vx: (Math.random() - 0.5) * 0.25,
+vy: -0.15 - Math.random() * 0.35,
+a: 0.25 + Math.random() * 0.55
+});
+}
+function animParticles() {
+if (cvs.width !== stage.clientWidth || cvs.height !== stage.clientHeight) {
+cvs.width = stage.clientWidth;
+cvs.height = stage.clientHeight;
+}
+pCtx.clearRect(0, 0, cvs.width, cvs.height);
+for (var i = 0; i < pts.length; i++) {
+var pt = pts[i];
+pt.x += pt.vx;
+pt.y += pt.vy;
+if (pt.y < -10) { pt.y = cvs.height + 10; pt.x = Math.random() * cvs.width; }
+if (pt.x < -10) pt.x = cvs.width + 10;
+if (pt.x > cvs.width + 10) pt.x = -10;
+pCtx.beginPath();
+pCtx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+pCtx.fillStyle = "rgba(255, 224, 130, " + pt.a + ")";
+pCtx.fill();
+}
+requestAnimationFrame(animParticles);
+}
+requestAnimationFrame(animParticles);
+}
 })();
