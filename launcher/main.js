@@ -751,3 +751,98 @@ applyFullLanguage(curLang);
     };
   }
 })();
+
+// === AMBIENT-BGM-SYNTH-2027 ===
+(function() {
+  var bgmCtx = null;
+  var bgmGain = null;
+  var bgmStarted = false;
+  var bgmTimer = null;
+
+  function isSoundOn() {
+    return localStorage.getItem("yg_sfx") !== "false";
+  }
+
+  function startAmbientBgm() {
+    if (bgmStarted || !isSoundOn()) return;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      bgmCtx = new Ctx();
+      if (bgmCtx.state === "suspended") bgmCtx.resume();
+
+      bgmGain = bgmCtx.createGain();
+      bgmGain.gain.setValueAtTime(0.001, bgmCtx.currentTime);
+      bgmGain.gain.exponentialRampToValueAtTime(0.055, bgmCtx.currentTime + 2.5);
+      bgmGain.connect(bgmCtx.destination);
+
+      // Warmer Tiefpass-Filter für mystische Weltenbaum-Atmosphäre
+      var filter = bgmCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(420, bgmCtx.currentTime);
+      filter.connect(bgmGain);
+
+      // Tiefer D-Moll-Ambient-Akkord (D2, A2, F3)
+      [73.42, 110.00, 174.61].forEach(function(freq, idx) {
+        var osc = bgmCtx.createOscillator();
+        var subGain = bgmCtx.createGain();
+        osc.type = idx === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq, bgmCtx.currentTime);
+        subGain.gain.setValueAtTime(idx === 0 ? 0.45 : 0.28, bgmCtx.currentTime);
+        osc.connect(subGain);
+        subGain.connect(filter);
+        osc.start();
+      });
+
+      // Sanfte mystische Weltenbaum-Klänge alle 3.4 Sekunden
+      var notes = [293.66, 349.23, 440.00, 523.25, 440.00, 329.63];
+      var step = 0;
+      bgmTimer = setInterval(function() {
+        if (!bgmCtx || !isSoundOn() || bgmCtx.state !== "running") return;
+        var now = bgmCtx.currentTime;
+        var noteOsc = bgmCtx.createOscillator();
+        var noteGain = bgmCtx.createGain();
+        noteOsc.type = "sine";
+        noteOsc.frequency.setValueAtTime(notes[step % notes.length], now);
+        step++;
+
+        noteGain.gain.setValueAtTime(0.0001, now);
+        noteGain.gain.exponentialRampToValueAtTime(0.035, now + 0.4);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+
+        noteOsc.connect(noteGain);
+        noteGain.connect(bgmCtx.destination);
+        noteOsc.start(now);
+        noteOsc.stop(now + 2.9);
+      }, 3400);
+
+      bgmStarted = true;
+    } catch (e) {}
+  }
+
+  // Starte Hintergrundmusik beim ersten Klick irgendwo im Launcher (WebView-Autoplay-Regel)
+  document.addEventListener("pointerdown", function() {
+    if (isSoundOn()) {
+      if (!bgmStarted) startAmbientBgm();
+      else if (bgmCtx && bgmCtx.state === "suspended") bgmCtx.resume();
+    }
+  });
+
+  // Mit dem Mute-Button oben rechts synchronisieren
+  var mb = $("btn-mute");
+  if (mb) {
+    var prevClick = mb.onclick;
+    mb.onclick = function(ev) {
+      if (prevClick) prevClick.call(this, ev);
+      if (isSoundOn()) {
+        if (!bgmStarted) startAmbientBgm();
+        else if (bgmCtx && bgmGain) {
+          bgmCtx.resume();
+          bgmGain.gain.setTargetAtTime(0.055, bgmCtx.currentTime, 0.3);
+        }
+      } else if (bgmCtx && bgmGain) {
+        bgmGain.gain.setTargetAtTime(0.0001, bgmCtx.currentTime, 0.2);
+      }
+    };
+  }
+})();
