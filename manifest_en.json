@@ -36,23 +36,23 @@
       "changes": [
         {
           "type": "FIX",
-          "text": "Fixed English and German language selection.\nThe language selection can be changed under Settings."
+          "text": "English and German language selection fixed.\nThe language selection can be changed under Settings."
         },
         {
           "type": "NEW",
-          "text": "Hall of Fame 2.0 & Top 3 Best Times"
+          "text": "Hall of Fame 2.0: One-time hero entry with automatic best time update"
         },
         {
           "type": "NEW",
-          "text": "Custom Game Install Folder Selection"
+          "text": "Launcher leaderboard: The top 3 fastest runs live on the home page"
         },
         {
-          "type": "UI",
-          "text": "Full English & German Launcher Support"
+          "type": "WORLD",
+          "text": "7-Act Advance Chronicle: Walkable Houses, Villager Quests & Final Boss Bone Weaver"
         },
         {
           "type": "NEW",
-          "text": "Rune talent tree [T] with 6 unlockable skills & Perfect Parry system"
+          "text": "Rune talent tree [T] with 6 unlockable abilities & Perfect Parry System"
         }
       ]
     }
