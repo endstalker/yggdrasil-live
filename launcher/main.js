@@ -506,3 +506,65 @@ await loadTopRuns();
     activeDownloadUrl = "https://github.com";
   }
 })();
+
+// === LAUNCH-AND-INSTALL-BAR-ANIM ===
+(function() {
+  var playBtn = $("btn-play");
+  if (!playBtn) return;
+  playBtn.onclick = async function() {
+    var bar = $("patch-bar");
+    var pct = $("patch-pct");
+    var lbl = $("patch-label");
+
+    if (needsInstall) {
+      if (!getInstallDir()) {
+        var picked = await chooseInstallDir();
+        if (!picked) return;
+      }
+      playBtn.disabled = true;
+      if (bar) bar.style.width = "6%";
+      if (pct) pct.textContent = "6%";
+      if (lbl) lbl.textContent = "Lade Yggdrasil v" + latestVer + "...";
+      try {
+        await invoke("install_or_update_game", { downloadUrl: activeDownloadUrl, targetVersion: latestVer, installDir: getInstallDir() });
+        if (bar) bar.style.width = "100%";
+        if (pct) pct.textContent = "100%";
+        await refreshPatchState();
+      } catch (err) {
+        if (lbl) lbl.textContent = "Fehler: " + err;
+      }
+      playBtn.disabled = false;
+      return;
+    }
+
+    // Spielstart mit flüssigem grünen Ladebalken (0% -> 100%)
+    playBtn.disabled = true;
+    if (lbl) lbl.textContent = "✦ Beschwöre Welt von Yggdrasil...";
+    var prog = 0;
+    if (bar) bar.style.width = "0%";
+    if (pct) pct.textContent = "0%";
+
+    var timer = setInterval(function() {
+      prog = Math.min(prog + 18, 92);
+      if (bar) bar.style.width = prog + "%";
+      if (pct) pct.textContent = prog + "%";
+    }, 90);
+
+    try {
+      await invoke("launch_game", { installDir: getInstallDir() });
+      clearInterval(timer);
+      if (bar) bar.style.width = "100%";
+      if (pct) pct.textContent = "100%";
+      if (lbl) lbl.textContent = "✦ Welt von Yggdrasil läuft!";
+      if (minOnPlay && TAURI_OBJ && TAURI_OBJ.window) {
+        TAURI_OBJ.window.getCurrentWindow().minimize();
+      }
+    } catch (err) {
+      clearInterval(timer);
+      if (bar) bar.style.width = "100%";
+      if (pct) pct.textContent = "100%";
+      if (lbl) lbl.textContent = "Fehler: " + err;
+    }
+    playBtn.disabled = false;
+  };
+})();
