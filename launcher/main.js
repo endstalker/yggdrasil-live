@@ -1030,3 +1030,35 @@ rn
   };
   if (curLang === "en") setTimeout(function() { loadLiveManifest(); }, 150);
 })();
+
+
+// === GUARANTEED-SIDEBAR-AND-BG-2027 ===
+(function() {
+  // 1. Zentraler Klick-Listener für den Einklapp-Pfeil (lässt sich von nichts überschreiben)
+  document.addEventListener("click", function(e) {
+    var btn = e.target.closest("#btn-toggle-sidebar");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var sb = document.querySelector(".sidebar");
+    if (!sb) return;
+    var nextCol = !sb.classList.contains("collapsed");
+    sb.classList.toggle("collapsed", nextCol);
+    btn.textContent = nextCol ? "❮" : "❯";
+    localStorage.setItem("yg_sb_collapsed", String(nextCol));
+  }, true);
+
+  // 2. Hintergrundbild direkt auf .stage erzwingen (ignoriert kaputte heroBackground-Links)
+  function forceBgImage() {
+    var stg = document.querySelector(".stage");
+    if (!stg) return;
+    var cur = stg.style.backgroundImage || "";
+    if (!cur || cur.indexOf("githubusercontent.com'") !== -1 || cur.indexOf("assets/bg.jpg") === -1) {
+      stg.style.setProperty("background-image", "linear-gradient(90deg, rgba(6,8,12,0.75) 0%, rgba(6,8,12,0.12) 55%, rgba(6,8,12,0.65) 100%), url('./assets/bg.jpg')", "important");
+      stg.style.setProperty("background-size", "cover", "important");
+      stg.style.setProperty("background-position", "center", "important");
+    }
+  }
+  forceBgImage();
+  setInterval(forceBgImage, 800);
+})();
