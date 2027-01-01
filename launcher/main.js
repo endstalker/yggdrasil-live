@@ -35,7 +35,7 @@ const listen = function(ev, cb) {
 const GH_URL = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "manifest.json"].join("/");
 const CSS_LIVE_URL = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main", "launcher", "styles.css"].join("/");
 const SB_URL = "https://svnmdduonphycxoruvpj.supabase.co";
-const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3amp4bHlsamd4eHN3bnpsamZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwMjAwMDIsImV4cCI6MjA4MjU5NjAwMn0.y88l31H3P9M13-oF6B88H5S1K4m1D8S7A6_9P0vL3pE";
+const SB_KEY = "sb_publishable_jS25zocKi_VsCPgYD2fjAQ_owZXNtmQ";
 const sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SB_URL, SB_KEY) : null;
 
 const AVATARS = {
