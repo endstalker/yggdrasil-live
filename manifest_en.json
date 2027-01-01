@@ -55,6 +55,11 @@
   ],
   "upcomingUpdates": [
     {
+      "status": "Planned",
+      "title": "Endgame-Raid: Wurzeln von Yggdrasil",
+      "desc": "Kooperativer 8–12-Spieler-Raid gegen die Verderbnis an den tiefsten Wurzeln des Weltenbaums."
+    },
+    {
       "status": "In Progress",
       "title": "Official 3D Demo (Unreal Engine 5)",
       "desc": "Third-person sword combat, dodge roll & Hit-to-Learn skill progression"
