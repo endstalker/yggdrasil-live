@@ -998,6 +998,21 @@ await loadTopRuns();
   }
 })();
 
+
+// === AUTO-REFRESH-FRIENDS-LIST-2027 ===
+(function() {
+  setInterval(function() {
+    if (typeof loadFriends === "function" && typeof user !== "undefined" && user) {
+      loadFriends();
+    }
+  }, 4000);
+  setTimeout(function() {
+    if (typeof loadFriends === "function" && typeof user !== "undefined" && user) {
+      loadFriends();
+    }
+  }, 1000);
+})();
+
 window.YggI18n = (function() {
   var BASE = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main"].join("/");
   var URLS = { de: BASE + "/manifest.json", en: BASE + "/manifest_en.json" };
