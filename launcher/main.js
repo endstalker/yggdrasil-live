@@ -1000,3 +1000,33 @@ rn
     });
   }
 })();
+
+
+// === HARD-FIX-JS-BINDINGS ===
+(function() {
+  var btn = $("btn-toggle-sidebar");
+  var sb = document.querySelector(".sidebar");
+  if (btn && sb) {
+    var col = localStorage.getItem("yg_sb_collapsed") === "true";
+    function applyCol() {
+      sb.classList.toggle("collapsed", col);
+      btn.textContent = col ? "❮" : "❯";
+    }
+    applyCol();
+    btn.onclick = function(e) { e.stopPropagation(); col = !col; localStorage.setItem("yg_sb_collapsed", String(col)); applyCol(); };
+  }
+
+  var origLoad = loadLiveManifest;
+  loadLiveManifest = async function() {
+    await origLoad();
+    if (curLang === "en") {
+      if ($("ver-text")) $("ver-text").textContent = $("ver-text").textContent.replace("Chronik", "Chronicle").replace("Europa", "Europe");
+      if ($("patch-label") && $("patch-label").textContent.indexOf("synchronisiert") !== -1) $("patch-label").textContent = "All files synchronized";
+      if ($("btn-play") && $("btn-play").textContent === "SPIELEN") $("btn-play").textContent = "PLAY";
+      document.querySelectorAll(".news-card small").forEach(function(s) { s.textContent = s.textContent.replace("Lesen", "Read"); });
+      var tr = $("top-runs-list");
+      if (tr && tr.textContent.indexOf("Noch keine Rekorde") !== -1) tr.innerHTML = '<small style="color:#64748b;">No records yet.</small>';
+    }
+  };
+  if (curLang === "en") setTimeout(function() { loadLiveManifest(); }, 150);
+})();
