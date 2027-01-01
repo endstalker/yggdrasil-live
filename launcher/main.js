@@ -925,4 +925,19 @@ applyLauncherLang(curLang);
     const r = await fetch(cssUrl);
     if (r.ok) { const st = document.createElement("style"); st.textContent = await r.text(); document.head.appendChild(st); }
   } catch (e) {}
-})();
+})();rn
+
+
+// === CLEAN-SETTINGS-HOOK ===
+if (typeof applyRealmTheme === "function") applyRealmTheme();
+if ($("my-avatar") && typeof openAvatarPicker === "function") {
+  $("my-avatar").style.cursor = "pointer";
+  $("my-avatar").onclick = () => openAvatarPicker();
+}
+if ($("btn-settings") && typeof renderSettingsContent === "function") {
+  $("btn-settings").onclick = () => {
+    settingsTab = "general";
+    showModal((I18N[curLang] || I18N.de).setTitle, "YGGDRASIL LAUNCHER • V1.2.1", "");
+    renderSettingsContent();
+  };
+}
