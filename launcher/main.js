@@ -674,420 +674,87 @@ renderSettings = function() {
 
 applyFullLanguage(curLang);
 
-// === SOUND-AND-SIDEBAR-2027 ===
+rn
+rn
+rn
+
+// === UNIFIED-AUDIO-AND-SIDEBAR-2027 ===
 (function() {
-  var audioCtx = null;
-  var soundEnabled = localStorage.getItem("yg_sfx") !== "false";
-
-  function playRuneTone(freq, dur, type, vol) {
-    if (!soundEnabled) return;
-    try {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-
-      var osc = audioCtx.createOscillator();
-      var gain = audioCtx.createGain();
-      osc.type = type || "sine";
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(freq * 1.18, audioCtx.currentTime + dur);
-
-      gain.gain.setValueAtTime(vol || 0.06, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
-    } catch (e) {}
-  }
-
-  function updateMuteBtn() {
-    var mb = $("btn-mute");
-    if (!mb) return;
-    mb.textContent = soundEnabled ? "🔊" : "🔇";
-    mb.title = soundEnabled ? "Ton ausschalten" : "Ton einschalten";
-    mb.classList.remove("sound-on", "sound-off");
-    mb.classList.add(soundEnabled ? "sound-on" : "sound-off");
-  }
-  updateMuteBtn();
-
-  if ($("btn-mute")) {
-    $("btn-mute").onclick = function() {
-      soundEnabled = !soundEnabled;
-      localStorage.setItem("yg_sfx", String(soundEnabled));
-      updateMuteBtn();
-      if (soundEnabled) playRuneTone(528, 0.18, "triangle", 0.08);
-    };
-  }
-
-  // Sanfte Runen-Klicks auf allen Buttons & Tabs
-  document.addEventListener("click", function(e) {
-    var b = e.target.closest("button, .news-card, .friend-row");
-    if (!b || b.id === "btn-mute") return;
-    if (b.id === "btn-play") {
-      playRuneTone(330, 0.28, "triangle", 0.09);
-      setTimeout(function() { playRuneTone(495, 0.35, "sine", 0.08); }, 90);
-    } else {
-      playRuneTone(440, 0.11, "sine", 0.045);
-    }
-  });
-
-  // Einklappbare rechte Profil-Seitenleiste
   var sbEl = document.querySelector("aside.sidebar");
   if (sbEl && !$("btn-toggle-sidebar")) {
-    var tBtn = mk("button", "", "❯");
-    tBtn.id = "btn-toggle-sidebar";
-    tBtn.title = "Seitenleiste ein-/ausklappen";
-    sbEl.appendChild(tBtn);
-
-    var collapsed = localStorage.getItem("yg_sb_collapsed") === "true";
-    function applySbState() {
-      if (collapsed) {
-        sbEl.classList.add("collapsed");
-        tBtn.textContent = "❮";
-        tBtn.style.left = "0px";
-      } else {
-        sbEl.classList.remove("collapsed");
-        tBtn.textContent = "❯";
-        tBtn.style.left = "-13px";
-      }
-    }
-    applySbState();
-
-    tBtn.onclick = function() {
-      collapsed = !collapsed;
-      localStorage.setItem("yg_sb_collapsed", String(collapsed));
-      applySbState();
-      playRuneTone(collapsed ? 360 : 480, 0.14, "sine", 0.05);
-    };
-  }
-})();
-
-
-
-}
-
-rn
-rn
-// === ORCHESTRAL-BOSS-BGM-AND-SWITCHES-2027 ===
-(function() {
-  var actCtx = null;
-  var masterGain = null;
-  var reverbNode = null;
-  var isPlaying = false;
-  var step = 0;
-
-  function getVol() {
-    var s = localStorage.getItem("yg_vol");
-    return s !== null ? Math.max(0, Math.min(1, parseFloat(s))) : 0.65;
-  }
-  function isMusicOn() {
-    return localStorage.getItem("yg_bgm") !== "false" && localStorage.getItem("yg_sfx") !== "false" && getVol() > 0.01;
+    var tBtn = mk("button", "", "❯"); tBtn.id = "btn-toggle-sidebar"; sbEl.appendChild(tBtn);
+    var col = localStorage.getItem("yg_sb_collapsed") === "true";
+    function syncSb() { sbEl.classList.toggle("collapsed", col); tBtn.textContent = col ? "❮" : "❯"; tBtn.style.left = col ? "0px" : "-13px"; }
+    syncSb(); tBtn.onclick = function() { col = !col; localStorage.setItem("yg_sb_collapsed", String(col)); syncSb(); };
   }
 
-  function buildHallReverb(ctx) {
-    var len = Math.floor(ctx.sampleRate * 1.6);
-    var imp = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (var ch = 0; ch < 2; ch++) {
-      var d = imp.getChannelData(ch);
-      for (var i = 0; i < len; i++) {
-        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
-      }
-    }
-    var conv = ctx.createConvolver();
-    conv.buffer = imp;
-    return conv;
+  var ctx = null, gain = null, started = false, step = 0;
+  function vol() { var v = localStorage.getItem("yg_vol"); return v !== null ? Number(v) : 0.7; }
+  function sfxOn() { return localStorage.getItem("yg_sfx") !== "false" && vol() > 0.01; }
+  function bgmOn() { return localStorage.getItem("yg_bgm") !== "false" && sfxOn(); }
+
+  function playNote(f, dur, type, amp) {
+    var Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+    if (!ctx) { ctx = new Ctx(); gain = ctx.createGain(); gain.connect(ctx.destination); }
+    if (ctx.state === "suspended") ctx.resume();
+    gain.gain.setValueAtTime(vol(), ctx.currentTime);
+    var now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, now);
+    if (type === "sine") o.frequency.exponentialRampToValueAtTime(34, now + dur);
+    g.gain.setValueAtTime(amp, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    o.connect(g); g.connect(gain); o.start(now); o.stop(now + dur);
   }
 
-  function playTaiko(now, accent) {
-    var osc = actCtx.createOscillator();
-    var gain = actCtx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(accent ? 145 : 102, now);
-    osc.frequency.exponentialRampToValueAtTime(32, now + (accent ? 0.34 : 0.20));
-    gain.gain.setValueAtTime(accent ? 0.72 : 0.40, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + (accent ? 0.36 : 0.22));
-    osc.connect(gain);
-    gain.connect(masterGain);
-    if (reverbNode && accent) gain.connect(reverbNode);
-    osc.start(now);
-    osc.stop(now + 0.38);
+  function startBgm() {
+    if (started) return; started = true;
+    var bass = [73.4,73.4,87.3,73.4,98.0,98.0,110.0,87.3,65.4,65.4,73.4,65.4,87.3,82.4,73.4,65.4];
+    var lead = [293.7,0,349.2,440.0,0,523.3,493.9,440.0,392.0,0,329.6,0,349.2,0,293.7,0];
+    setInterval(function() {
+      if (!bgmOn()) return;
+      var i = step % 16;
+      if (i % 2 === 0 || i === 15) playNote(i % 4 === 0 ? 140 : 100, 0.25, "sine", 0.55);
+      playNote(bass[i], 0.19, "sawtooth", 0.16);
+      if (lead[i] > 0) playNote(lead[i], 0.42, "triangle", 0.22);
+      step++;
+    }, 220);
   }
 
-  function playAnvilHit(now, bright) {
-    var len = Math.floor(actCtx.sampleRate * 0.10);
-    var buf = actCtx.createBuffer(1, len, actCtx.sampleRate);
-    var data = buf.getChannelData(0);
-    for (var i = 0; i < len; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (actCtx.sampleRate * 0.024));
-    }
-    var src = actCtx.createBufferSource();
-    src.buffer = buf;
-    var flt = actCtx.createBiquadFilter();
-    flt.type = "bandpass";
-    flt.frequency.setValueAtTime(bright ? 3400 : 1900, now);
-    var gain = actCtx.createGain();
-    gain.gain.setValueAtTime(bright ? 0.20 : 0.13, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
-    src.connect(flt);
-    flt.connect(gain);
-    gain.connect(masterGain);
-    if (reverbNode) gain.connect(reverbNode);
-    src.start(now);
+  function syncMute() {
+    var m = $("btn-mute"); if (!m) return;
+    m.textContent = sfxOn() ? "🔊" : "🔇";
+    m.classList.toggle("sound-on", sfxOn()); m.classList.toggle("sound-off", !sfxOn());
   }
+  syncMute();
 
-  function playSpiccatoString(now, freq) {
-    var osc1 = actCtx.createOscillator();
-    var osc2 = actCtx.createOscillator();
-    var flt = actCtx.createBiquadFilter();
-    var gain = actCtx.createGain();
-    osc1.type = "sawtooth";
-    osc2.type = "sawtooth";
-    osc1.frequency.setValueAtTime(freq, now);
-    osc2.frequency.setValueAtTime(freq * 1.005, now);
-    flt.type = "lowpass";
-    flt.frequency.setValueAtTime(980, now);
-    flt.frequency.exponentialRampToValueAtTime(240, now + 0.18);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.25, now + 0.018);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
-    osc1.connect(flt); osc2.connect(flt);
-    flt.connect(gain); gain.connect(masterGain);
-    osc1.start(now); osc2.start(now);
-    osc1.stop(now + 0.21); osc2.stop(now + 0.21);
-  }
-
-  function playEpicHorn(now, freq, dur) {
-    var osc1 = actCtx.createOscillator();
-    var osc2 = actCtx.createOscillator();
-    var osc3 = actCtx.createOscillator();
-    var flt = actCtx.createBiquadFilter();
-    var gain = actCtx.createGain();
-    osc1.type = "sawtooth";
-    osc2.type = "sawtooth";
-    osc3.type = "triangle";
-    osc1.frequency.setValueAtTime(freq, now);
-    osc2.frequency.setValueAtTime(freq * 0.996, now);
-    osc3.frequency.setValueAtTime(freq * 0.5, now);
-    flt.type = "lowpass";
-    flt.frequency.setValueAtTime(420, now);
-    flt.frequency.linearRampToValueAtTime(1850, now + 0.16);
-    flt.frequency.exponentialRampToValueAtTime(750, now + dur);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.22, now + 0.09);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    osc1.connect(flt); osc2.connect(flt); osc3.connect(flt);
-    flt.connect(gain); gain.connect(masterGain);
-    if (reverbNode) gain.connect(reverbNode);
-    osc1.start(now); osc2.start(now); osc3.start(now);
-    osc1.stop(now + dur + 0.04); osc2.stop(now + dur + 0.04); osc3.stop(now + dur + 0.04);
-  }
-
-  window.startYggMusic = function() {
-    if (!isMusicOn()) return;
-    try {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!actCtx) {
-        actCtx = new Ctx();
-        masterGain = actCtx.createGain();
-        masterGain.gain.setValueAtTime(getVol() * 0.75, actCtx.currentTime);
-        masterGain.connect(actCtx.destination);
-
-        reverbNode = buildHallReverb(actCtx);
-        var revGain = actCtx.createGain();
-        revGain.gain.setValueAtTime(0.36, actCtx.currentTime);
-        reverbNode.connect(revGain);
-        revGain.connect(masterGain);
-      }
-      if (actCtx.state === "suspended") actCtx.resume();
-      if (masterGain) masterGain.gain.setTargetAtTime(getVol() * 0.75, actCtx.currentTime, 0.1);
-
-      if (isPlaying) return;
-      isPlaying = true;
-
-      var bassSeq = new Array(
-        73.42, 73.42, 73.42, 87.31, 73.42, 73.42, 98.00, 87.31,
-        58.27, 58.27, 58.27, 73.42, 65.41, 65.41, 82.41, 73.42,
-        73.42, 73.42, 87.31, 98.00, 110.00, 98.00, 87.31, 73.42,
-        65.41, 65.41, 73.42, 82.41, 87.31, 82.41, 73.42, 65.41
-      );
-      var hornSeq = new Array(
-        293.66, 0, 0, 349.23, 440.00, 0, 523.25, 493.88,
-        466.16, 0, 0, 440.00, 392.00, 0, 329.63, 0,
-        293.66, 0, 349.23, 0, 440.00, 0, 587.33, 523.25,
-        493.88, 0, 440.00, 0, 392.00, 349.23, 329.63, 0
-      );
-
-      setInterval(function() {
-        if (!actCtx || !isMusicOn() || actCtx.state !== "running") return;
-        var now = actCtx.currentTime;
-        var idx = step % 32;
-        if (idx % 2 === 0 || idx === 15 || idx === 29 || idx === 31) playTaiko(now, idx % 4 === 0);
-        if (idx % 2 === 1 || idx === 14 || idx === 30) playAnvilHit(now, idx % 4 === 3);
-        playSpiccatoString(now, bassSeq[idx]);
-        if (hornSeq[idx] > 0) playEpicHorn(now, hornSeq[idx], 0.56);
-        step++;
-      }, 215);
-    } catch (e) {}
+  if ($("btn-mute")) $("btn-mute").onclick = function() {
+    localStorage.setItem("yg_sfx", String(!sfxOn())); syncMute();
+    if (sfxOn()) { startBgm(); playNote(528, 0.15, "triangle", 0.2); }
   };
 
-  window.stopYggMusic = function() {
-    if (actCtx && masterGain) {
-      masterGain.gain.setTargetAtTime(0.0001, actCtx.currentTime, 0.08);
-    }
-  };
-
-  window.setLauncherVolume = function(val01) {
-    var v = Math.max(0, Math.min(1, Number(val01)));
-    localStorage.setItem("yg_vol", String(v));
-    if (v > 0.01 && localStorage.getItem("yg_sfx") === "false") localStorage.setItem("yg_sfx", "true");
-    if (isMusicOn()) window.startYggMusic();
-    else window.stopYggMusic();
-  };
-
-  // Starte Musik beim ersten Klick anywhere im Launcher
-  document.addEventListener("pointerdown", function() {
-    if (isMusicOn()) window.startYggMusic();
+  document.addEventListener("click", function(e) {
+    if (bgmOn()) startBgm();
+    if (sfxOn() && e.target.closest("button, .news-card") && e.target.id !== "btn-mute") playNote(440, 0.09, "triangle", 0.12);
   });
 
-  // Synchronisiere mit dem Lautsprecher-Button oben rechts
-  var mb = $("btn-mute");
-  if (mb) {
-    var prevClick = mb.onclick;
-    mb.onclick = function(ev) {
-      if (prevClick) prevClick.call(this, ev);
-      if (isMusicOn()) window.startYggMusic();
-      else window.stopYggMusic();
-    };
-  }
-
-  // Hilfsfunktion für schöne Ein/Aus-Schalter in den Einstellungen
-  function mkSwitch(lbl, sub, state, onToggle) {
-    var row = mk("div");
-    row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08);";
-    var txt = mk("div");
-    var h = mk("div", "", lbl); h.style.cssText = "color:#f8fafc;font-weight:700;font-size:12.5px;";
-    var s = mk("div", "", sub); s.style.cssText = "color:#94a3b8;font-size:11px;margin-top:2px;";
-    txt.append(h, s);
-
-    var sw = mk("button");
-    sw.style.cssText = "width:44px;height:24px;border-radius:99px;border:1px solid rgba(255,255,255,0.25);cursor:pointer;position:relative;transition:0.2s;background:" + (state ? "#e5b84b" : "#1e293b") + ";";
-    var knob = mk("span");
-    knob.style.cssText = "position:absolute;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:0.2s;left:" + (state ? "22px" : "2px") + ";";
-    sw.appendChild(knob);
-    sw.onclick = function() { onToggle(!state); };
-    row.append(txt, sw);
-    return row;
-  }
-
-  // Einstellungen -> Tab "Audio & Effekte" um Ein/Aus-Schalter & Lautstärke-Regler erweitern
-  var prevSettings = renderSettings;
+  var oldSet = renderSettings;
   renderSettings = function() {
-    prevSettings();
-    if (settingsTab === "audio") {
-      var body = $("m-body");
-      var paneTop = body ? body.querySelector("div > div:nth-child(2) > div") : null;
-      if (paneTop) {
-        paneTop.replaceChildren();
-        var de = curLang !== "en";
-
-        // 1. Schalter: Hintergrundmusik An/Aus
-        var bgmOn = localStorage.getItem("yg_bgm") !== "false";
-        paneTop.appendChild(mkSwitch(
-          de ? "🎵 Hintergrundmusik" : "🎵 Background Music",
-          de ? "Episches Dark-Fantasy-Orchester im Launcher" : "Epic dark-fantasy orchestral soundtrack",
-          bgmOn,
-          function(next) {
-            localStorage.setItem("yg_bgm", String(next));
-            if (next) {
-              localStorage.setItem("yg_sfx", "true");
-              window.startYggMusic();
-            } else {
-              window.stopYggMusic();
-            }
-            renderSettings();
-          }
-        ));
-
-        // 2. Schalter: UI-Klick-Soundeffekte An/Aus
-        var sfxOn = localStorage.getItem("yg_sfx") !== "false";
-paneTop.appendChild(mkSwitch(
-de ? "🔔 UI-Runenklänge" : "🔔 UI Rune Sound Effects",
-de ? "Akustisches Feedback bei Klicks & Spielstart" : "Acoustic feedback on clicks & launch",
-sfxOn,
-function(next) {
-localStorage.setItem("yg_sfx", String(next));
-if (!next) window.stopYggMusic();
-else if (localStorage.getItem("yg_bgm") !== "false") window.startYggMusic();
-renderSettings();
-}
-));
-// 3. Stufenloser Lautstärke-Regler
-var row = mk("div");
-row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);";
-var lbl = mk("span", "", de ? "🎚 Gesamtlautstärke" : "🎚 Master Volume");
-lbl.style.cssText = "color:#f8fafc;font-weight:700;font-size:12.5px;";
-var ctrl = mk("div");
-ctrl.style.cssText = "display:flex;align-items:center;gap:10px;";
-var pct = mk("span", "", Math.round(getVol() * 100) + "%");
-pct.style.cssText = "color:#ffe082;font-weight:800;font-size:12px;min-width:38px;text-align:right;";
-var slider = document.createElement("input");
-slider.type = "range";
-slider.min = "0";
-slider.max = "100";
-slider.value = String(Math.round(getVol() * 100));
-slider.className = "ygg-slider";
-slider.oninput = function() {
-pct.textContent = slider.value + "%";
-window.setLauncherVolume(Number(slider.value) / 100);
-};
-ctrl.append(slider, pct);
-row.append(lbl, ctrl);
-paneTop.appendChild(row);
-}
-}
-};
-// Subtile Weltenbaum-Goldpartikel auf .stage
-var stage = document.querySelector(".stage");
-if (stage && !$("ygg-particles")) {
-var cvs = document.createElement("canvas");
-cvs.id = "ygg-particles";
-stage.prepend(cvs);
-var pCtx = cvs.getContext("2d");
-var pts = new Array();
-for (var p = 0; p < 28; p++) {
-pts.push({
-x: Math.random() * 1000,
-y: Math.random() * 600,
-r: 1 + Math.random() * 2.1,
-vx: (Math.random() - 0.5) * 0.25,
-vy: -0.15 - Math.random() * 0.35,
-a: 0.25 + Math.random() * 0.55
-});
-}
-function animParticles() {
-if (cvs.width !== stage.clientWidth || cvs.height !== stage.clientHeight) {
-cvs.width = stage.clientWidth;
-cvs.height = stage.clientHeight;
-}
-pCtx.clearRect(0, 0, cvs.width, cvs.height);
-for (var i = 0; i < pts.length; i++) {
-var pt = pts[i];
-pt.x += pt.vx;
-pt.y += pt.vy;
-if (pt.y < -10) { pt.y = cvs.height + 10; pt.x = Math.random() * cvs.width; }
-if (pt.x < -10) pt.x = cvs.width + 10;
-if (pt.x > cvs.width + 10) pt.x = -10;
-pCtx.beginPath();
-pCtx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-pCtx.fillStyle = "rgba(255, 224, 130, " + pt.a + ")";
-pCtx.fill();
-}
-requestAnimationFrame(animParticles);
-}
-requestAnimationFrame(animParticles);
-}
-})();
+    oldSet(); if (settingsTab !== "audio") return;
+    var top = $("m-body").querySelector("div > div:nth-child(2) > div"); if (!top) return;
+    top.replaceChildren();
+    function addSw(txt, key) {
+      var r = mk("div"); r.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08);";
+      var on = localStorage.getItem(key) !== "false";
+      var b = mk("button", "", on ? "AN" : "AUS");
+      b.style.cssText = "padding:4px 12px;border-radius:5px;font-weight:800;cursor:pointer;background:" + (on ? "#e5b84b" : "#1e293b") + ";color:" + (on ? "#090d16" : "#cbd5e1") + ";border:1px solid #e5b84b;";
+      b.onclick = function() { localStorage.setItem(key, String(!on)); if (!on) startBgm(); syncMute(); renderSettings(); };
+      r.append(mk("span", "", txt), b); top.appendChild(r);
+    }
+    addSw("🎵 Hintergrundmusik", "yg_bgm");
+    addSw("🔔 UI-Klick-Sounds", "yg_sfx");
+    var vr = mk("div"); vr.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:12px 0;";
+    var sl = document.createElement("input"); sl.type = "range"; sl.min = "0"; sl.max = "100"; sl.value = String(Math.round(vol() * 100)); sl.className = "ygg-slider";
+    var lb = mk("span", "", "🎚 Lautstärke (" + sl.value + "%)");
+    sl.oninput = function() { localStorage.setItem("yg_vol", String(Number(sl.value)/100)); lb.textContent = "🎚 Lautstärke (" + sl.value + "%)"; startBgm(); syncMute(); };
+    vr.append(lb, sl); top.appendChild(vr);
+  };
+})();}
