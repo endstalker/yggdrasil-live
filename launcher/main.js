@@ -1140,6 +1140,105 @@ await loadTopRuns();
   setTimeout(syncSocialFull, 900);
 })();
 
+
+// === CHAT-RESIZE-AND-DIRECT-SEND-2027 ===
+(function() {
+  var chatWireDone = false;
+
+  async function renderChatHistory() {
+    var client = window.ygSb || (typeof sb !== "undefined" ? sb : null);
+    var me = window.ygCurrentUser || (typeof user !== "undefined" ? user : null);
+    var fid = window.ygActiveChatId;
+    var box = document.getElementById("chat-messages") || (document.getElementById("chat-panel") && document.getElementById("chat-panel").children[1]);
+    if (!client || !me || !fid || !box) return;
+
+    var r1 = await client.from("messages").select("*").eq("sender_id", me.id).eq("receiver_id", fid);
+    var r2 = await client.from("messages").select("*").eq("sender_id", fid).eq("receiver_id", me.id);
+    var all = [].concat(r1.data || [], r2.data || []).sort(function(a, b) {
+      return new Date(a.created_at) - new Date(b.created_at);
+    });
+
+    box.innerHTML = all.map(function(m) {
+      var mine = (m.sender_id === me.id);
+      var align = mine ? "align-self:flex-end;background:linear-gradient(180deg,#e5b84b33,#d49b2722);border:1px solid #e5b84b66;color:#fff;" : "align-self:flex-start;background:#0f172a;border:1px solid #1e293b;color:#e2e8f0;";
+      var timeStr = m.created_at ? new Date(m.created_at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "";
+      return '<div style="max-width:80%;padding:7px 11px;border-radius:9px;font-size:12.5px;line-height:1.35;' + align + '">' +
+        '<div>' + (m.content || m.message || m.text || "") + '</div>' +
+        '<div style="font-size:9.5px;color:#94a3b8;text-align:right;margin-top:2px;">' + timeStr + '</div></div>';
+    }).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function sendDirectChatMessage() {
+    var panel = document.getElementById("chat-panel");
+    if (!panel) return;
+    var inp = panel.querySelector("input");
+    var txt = inp ? inp.value.trim() : "";
+    var client = window.ygSb || (typeof sb !== "undefined" ? sb : null);
+    var me = window.ygCurrentUser || (typeof user !== "undefined" ? user : null);
+    var fid = window.ygActiveChatId;
+    if (!txt || !client || !me || !fid) return;
+
+    inp.value = "";
+    var ins = await client.from("messages").insert({ sender_id: me.id, receiver_id: fid, content: txt });
+    if (ins.error) {
+      await client.from("messages").insert({ sender_id: me.id, receiver_id: fid, message: txt });
+    }
+    await renderChatHistory();
+  }
+
+  function wireChatControls() {
+    var panel = document.getElementById("chat-panel");
+    if (!panel || chatWireDone) return;
+    chatWireDone = true;
+
+    // Goldener Resize-Anfasser unten rechts am schwebenden Chat-Fenster
+    var grip = document.createElement("div");
+    grip.title = "Größe ändern";
+    grip.style.cssText = "position:absolute;right:2px;bottom:2px;width:15px;height:15px;cursor:nwse-resize;z-index:10;background:linear-gradient(135deg,transparent 50%,#e5b84b 50%);border-radius:0 0 10px 0;";
+    panel.appendChild(grip);
+
+    grip.addEventListener("mousedown", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var sx = e.clientX, sy = e.clientY;
+      var ow = panel.offsetWidth, oh = panel.offsetHeight;
+      function onMove(ev) {
+        panel.style.width  = Math.max(260, Math.min(720, ow + (ev.clientX - sx))) + "px";
+        panel.style.height = Math.max(240, Math.min(640, oh + (ev.clientY - sy))) + "px";
+      }
+      function onUp() {
+        document.removeEventListener("mousemove", onMove);
+        document.removeEventListener("mouseup", onUp);
+      }
+      document.addEventListener("mousemove", onMove);
+      document.addEventListener("mouseup", onUp);
+    });
+
+    // Senden-Button (▶) & Enter-Taste direkt verdrahten
+    var foot = panel.lastElementChild === grip ? panel.children[panel.children.length - 2] : panel.lastElementChild;
+    if (foot) {
+      var inp = foot.querySelector("input");
+      var btn = foot.querySelector("button");
+      if (btn) btn.onclick = function(e) { e.preventDefault(); sendDirectChatMessage(); };
+      if (inp) {
+        inp.setAttribute("autocomplete", "off"); inp.setAttribute("name", "yg_chat_msg_" + Date.now());
+        inp.addEventListener("keydown", function(e) {
+          if (e.key === "Enter") { e.preventDefault(); sendDirectChatMessage(); }
+        });
+      }
+    }
+  }
+
+  setInterval(function() {
+    wireChatControls();
+    var panel = document.getElementById("chat-panel");
+    if (panel && !panel.classList.contains("hidden") && window.ygActiveChatId) {
+      renderChatHistory();
+    }
+  }, 2000);
+})();
+
 window.YggI18n = (function() {
   var BASE = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main"].join("/");
   var URLS = { de: BASE + "/manifest.json", en: BASE + "/manifest_en.json" };
