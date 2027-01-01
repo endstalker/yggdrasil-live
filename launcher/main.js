@@ -388,7 +388,7 @@ $("hero-title").textContent = d.hero.title;
 $("hero-desc").textContent = d.hero.desc;
 $("hero-btn").onclick = function() { showModal(d.hero.title, d.hero.date, d.hero.fullArticle); };
 }
-if (d.heroBackground) {
+if (d.heroBackground && d.heroBackground.indexOf("githubusercontent.com\"") === -1) { if ($("hard-bg-img")) $("hard-bg-img").src = d.heroBackground;
 const stage = document.querySelector(".stage");
 if (stage) {
 const low = d.heroBackground.toLowerCase();
@@ -684,7 +684,7 @@ rn
 (function() {
   var sbEl = document.querySelector("aside.sidebar");
   if (sbEl && !$("btn-toggle-sidebar")) {
-    var tBtn = mk("button", "", "❯"); tBtn.id = "btn-toggle-sidebar"; sbEl.appendChild(tBtn);
+    
     var col = localStorage.getItem("yg_sb_collapsed") === "true";
     function syncSb() { sbEl.classList.toggle("collapsed", col); tBtn.textContent = col ? "❮" : "❯"; tBtn.style.left = col ? "0px" : "-13px"; }
     syncSb(); tBtn.onclick = function() { col = !col; localStorage.setItem("yg_sb_collapsed", String(col)); syncSb(); };
@@ -926,7 +926,7 @@ rn
   var sbEl = document.querySelector("aside.sidebar");
   var tBtn = $("btn-toggle-sidebar");
   if (sbEl && !tBtn) {
-    tBtn = mk("button", "", "❯");
+    tBtn = document.createElement("span");
     tBtn.id = "btn-toggle-sidebar";
     sbEl.appendChild(tBtn);
   }
@@ -966,7 +966,7 @@ rn
   if (sb) {
     var btn = $("btn-toggle-sidebar");
     if (!btn) {
-      btn = mk("button", "", "❯");
+      btn = document.createElement("span");
       btn.id = "btn-toggle-sidebar";
       sb.appendChild(btn);
     }
@@ -1082,4 +1082,77 @@ rn
     var next = localStorage.getItem("yg_sb_collapsed") !== "true";
     setSidebarCollapsed(next);
   }, true);
+})();
+
+
+// === FORCE-ARROW-NEXT-TO-SPEAKER ===
+(function() {
+  var muteBtn = $("btn-mute");
+  var arrowBtn = $("btn-toggle-sidebar");
+  if (muteBtn && muteBtn.parentNode) {
+    if (!arrowBtn) {
+      arrowBtn = mk("button", "icon-btn", "❯");
+      arrowBtn.id = "btn-toggle-sidebar";
+    }
+    arrowBtn.style.cssText = "position:static !important;left:auto !important;top:auto !important;color:#ffe082;border-color:#e5b84b;font-weight:900;";
+    muteBtn.parentNode.insertBefore(arrowBtn, muteBtn);
+    arrowBtn.onclick = function() {
+      var sb = document.querySelector(".sidebar");
+      if (!sb) return;
+      var hide = sb.style.display !== "none";
+      sb.style.display = hide ? "none" : "flex";
+      arrowBtn.textContent = hide ? "❮" : "❯";
+    };
+  }
+})();
+
+
+// === FINAL-VISUAL-AND-ARROW-LOCK-2027 ===
+(function() {
+  function enforceCleanUi() {
+    // 1. Milchglas-Look für ALLE Karten (Chroniken + Patch-Schmiede) ohne Bild-Duplikate
+    var st = document.getElementById("ygg-final-override-style");
+    if (!st) {
+      st = document.createElement("style");
+      st.id = "ygg-final-override-style";
+      st.textContent =
+        ".news-card, .card-box { background-image: none !important; background: rgba(12, 18, 30, 0.52) !important; backdrop-filter: blur(14px) saturate(125%) !important; -webkit-backdrop-filter: blur(14px) saturate(125%) !important; border: 1px solid rgba(229, 184, 75, 0.34) !important; }" +
+        "#btn-toggle-sidebar { position: static !important; left: auto !important; top: auto !important; width: auto !important; height: auto !important; border-radius: 6px !important; padding: 5px 9px !important; margin: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; color: #ffe082 !important; border: 1px solid #e5b84b !important; font-weight: 900 !important; cursor: pointer !important; }";
+      document.head.appendChild(st);
+    }
+
+    // 2. Pfeil-Button garantiert direkt links neben #btn-mute (Lautsprecher) setzen
+    var muteBtn = document.getElementById("btn-mute");
+    var arrowBtn = document.getElementById("btn-toggle-sidebar");
+    if (muteBtn && muteBtn.parentNode) {
+      if (!arrowBtn) {
+        arrowBtn = document.createElement("button");
+        arrowBtn.id = "btn-toggle-sidebar";
+        arrowBtn.className = "icon-btn";
+        arrowBtn.textContent = "❯";
+      }
+      if (arrowBtn.nextElementSibling !== muteBtn) {
+        muteBtn.parentNode.insertBefore(arrowBtn, muteBtn);
+      }
+      arrowBtn.onclick = function(e) {
+        e.stopPropagation();
+        var sb = document.querySelector(".sidebar");
+        if (!sb) return;
+        var hide = sb.style.display !== "none";
+        sb.style.display = hide ? "none" : "flex";
+        arrowBtn.textContent = hide ? "❮" : "❯";
+      };
+    }
+
+    // 3. Alte verirrte Pfeile außerhalb der Topbar entfernen
+    document.querySelectorAll("button, span, div").forEach(function(el) {
+      if (el.id === "btn-toggle-sidebar" || el.closest(".win-controls")) return;
+      var txt = (el.textContent || "").trim();
+      if (txt === "❯" || txt === "❮") el.remove();
+    });
+  }
+
+  enforceCleanUi();
+  setTimeout(enforceCleanUi, 400);
+  setTimeout(enforceCleanUi, 1200);
 })();

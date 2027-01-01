@@ -275,26 +275,7 @@ width: 100%; background: #0f172a; border: 1px solid rgba(229,184,75,0.25); color
   visibility: hidden !important;
 }
 
-#btn-toggle-sidebar {
-  position: absolute;
-  top: 10px;
-  left: -13px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: #0f172a;
-  border: 1px solid rgba(229, 184, 75, 0.55);
-  color: #ffe082;
-  font-size: 11px;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 20;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
-  transition: transform 0.2s ease, background 0.2s ease;
-}
+
 #btn-toggle-sidebar:hover {
   background: #1e293b;
   transform: scale(1.1);
@@ -383,84 +364,51 @@ aside.sidebar.collapsed .auth-box,
 aside.sidebar.collapsed .social-box {
   display: none !important;
 }
-#btn-toggle-sidebar {
-  position: absolute !important;
-  top: 12px !important;
-  left: -14px !important;
-  width: 26px !important;
-  height: 26px !important;
-  border-radius: 50% !important;
-  background: #0f172a !important;
-  border: 1px solid #e5b84b !important;
-  color: #ffe082 !important;
-  font-size: 11px !important;
-  font-weight: 900 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  z-index: 50 !important;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.85) !important;
-}
-aside.sidebar.collapsed #btn-toggle-sidebar {
-  left: -2px !important;
-}
 
-/* === FINAL-BG-AND-SIDEBAR-2027 === */
-.stage {
-  background: linear-gradient(90deg, rgba(6,8,12,0.75) 0%, rgba(6,8,12,0.12) 55%, rgba(6,8,12,0.65) 100%), url('./assets/bg.jpg') center/cover no-repeat !important;
-}
-aside.sidebar {
-  position: relative !important;
-  overflow: visible !important;
-  transition: width 0.22s ease, padding 0.22s ease !important;
-}
-aside.sidebar.collapsed {
-  width: 24px !important;
-  min-width: 24px !important;
-  padding: 14px 2px !important;
-}
-aside.sidebar.collapsed .auth-box,
-aside.sidebar.collapsed .social-box {
-  display: none !important;
-}
-#btn-toggle-sidebar {
-  position: absolute !important;
-  top: 14px !important;
-  left: -13px !important;
-  width: 26px !important;
-  height: 26px !important;
-  border-radius: 50% !important;
-  background: #0f172a !important;
-  border: 1px solid #e5b84b !important;
-  color: #ffe082 !important;
-  font-size: 11px !important;
-  font-weight: 900 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  z-index: 90 !important;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.9) !important;
-}
-aside.sidebar.collapsed #btn-toggle-sidebar {
-  left: -1px !important;
-}
+aside.sidebar.collapsed 
 
-/* === HARD-FIX-BG-AND-SIDEBAR === */
+
+.topbar { height: 54px !important; display: flex !important; flex-shrink: 0 !important; z-index: 30 !important; }
+.footer { height: 68px !important; display: flex !important; flex-shrink: 0 !important; z-index: 30 !important; }
 .stage {
-  background-image: linear-gradient(90deg, rgba(6,8,12,0.75) 0%, rgba(6,8,12,0.12) 55%, rgba(6,8,12,0.65) 100%), url('./assets/bg.jpg') !important;
+  background-image: linear-gradient(90deg, rgba(6,8,12,0.72) 0%, rgba(6,8,12,0.12) 55%, rgba(6,8,12,0.62) 100%), url('./assets/bg.jpg') !important;
   background-size: cover !important;
   background-position: center !important;
 }
-.sidebar { position: relative !important; overflow: visible !important; transition: width 0.2s ease !important; }
-.sidebar.collapsed { width: 22px !important; min-width: 22px !important; padding: 10px 0 !important; }
-.sidebar.collapsed > *:not(#btn-toggle-sidebar) { display: none !important; }
-#btn-toggle-sidebar {
-  position: absolute !important; top: 14px !important; left: -13px !important;
-  width: 26px !important; height: 26px !important; border-radius: 50% !important;
-  background: #0f172a !important; border: 1px solid #e5b84b !important; color: #ffe082 !important;
-  font-size: 11px !important; font-weight: 900 !important; cursor: pointer !important; z-index: 99 !important;
-  display: flex !important; align-items: center !important; justify-content: center !important;
+
+
+
+/* === GLASS-CARDS-AND-CLEAN-CORNER-2027 === */
+header.topbar {
+  background: linear-gradient(180deg, rgba(11, 15, 24, 0.94) 0%, rgba(6, 9, 15, 0.90) 100%) !important;
+  backdrop-filter: blur(10px) !important;
+  border-bottom: 1px solid rgba(229, 184, 75, 0.35) !important;
 }
-.sidebar.collapsed #btn-toggle-sidebar { left: -2px !important; }
+footer.footer {
+  background: linear-gradient(180deg, rgba(6, 9, 15, 0.92) 0%, rgba(4, 6, 10, 0.96) 100%) !important;
+  backdrop-filter: blur(10px) !important;
+  border-top: 1px solid rgba(229, 184, 75, 0.35) !important;
+}
+
+/* Durchsichtige, weich verschwommene Milchglas-Karten unten */
+.bottom-grid .news-card,
+.bottom-grid .card-box {
+  background-image: none !important;
+  background: rgba(12, 18, 30, 0.48) !important;
+  backdrop-filter: blur(14px) saturate(125%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(125%) !important;
+  border: 1px solid rgba(229, 184, 75, 0.34) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
+}
+.bottom-grid .news-card:hover {
+  background: rgba(18, 26, 42, 0.62) !important;
+  border-color: rgba(255, 224, 130, 0.65) !important;
+}
+
+/* Alten runden Pfeil oben links in der Ecke komplett ausblenden */
+.topbar > span:first-child:not(.brand),
+.brand > button,
+.brand > span:not(.diamond) {
+  display: none !important;
+}
+#btn-toggle-sidebar { position: static !important; left: auto !important; top: auto !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; width: auto !important; height: auto !important; border-radius: 6px !important; padding: 5px 9px !important; }
