@@ -63,6 +63,12 @@
       "status": "In Progress",
       "title": "PvP-Arena: Die Blutgrube",
       "desc": "Free-for-All-Gladiatorenarena für 8 bis 12 Spieler mit mächtigen Runen-Schreinen im Zentrum."
+    },
+    null,
+    {
+      "status": "Planned",
+      "title": "Gildenfestungen & Weltenboss-Events",
+      "desc": "Dynamische Server-Events in allen vier Reichen (Sylvari, Ignis, Undinen und Umbra)."
     }
   ]
 }
