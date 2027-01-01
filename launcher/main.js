@@ -1096,7 +1096,7 @@ await loadTopRuns();
       var uname = (pRes.data && pRes.data.username) ? pRes.data.username : "Held";
       var rawStat = (pRes.data && pRes.data.status) ? pRes.data.status : "offline";
       var lastSeenMs = (pRes.data && pRes.data.last_seen) ? new Date(pRes.data.last_seen).getTime() : 0;
-      var isAlive = (Date.now() - lastSeenMs) < 35000;
+      var isAlive = (Date.now() - lastSeenMs) < 90000;
       var ustat = isAlive ? rawStat : "offline";
 
       if (isIncomingPending) {
@@ -1259,8 +1259,9 @@ setInterval(function() {
     var client = window.ygSb || (typeof sb !== "undefined" ? sb : null);
     var me = window.ygCurrentUser || (typeof user !== "undefined" ? user : null);
     if (!client || !me) return;
-    var sel = document.querySelector(".status-select, #status-select");
-    var val = sel ? sel.value : "online";
+    var sel = document.querySelector(".sidebar select");
+    var rawVal = sel ? (sel.value || sel.options[sel.selectedIndex].text || "").toLowerCase() : "online";
+    var val = rawVal.indexOf("off") !== -1 ? "offline" : ((rawVal.indexOf("away") !== -1 || rawVal.indexOf("abwes") !== -1 || rawVal.indexOf("afk") !== -1) ? "away" : "online");
     await client.from("profiles").update({
       status: val,
       last_seen: new Date().toISOString()
