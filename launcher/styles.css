@@ -106,3 +106,14 @@ width: 100%; background: #0f172a; border: 1px solid rgba(229,184,75,0.25); color
 .m-sub { font-size: 10.5px; color: var(--accent); font-weight: 800; letter-spacing: 1px; }
 .modal-top h2 { font-family: Georgia, serif; font-size: 19px; color: var(--gold-b); margin-top: 2px; }
 .m-body { font-size: 13px; line-height: 1.5; color: #e2e8f0; white-space: pre-line; }
+
+/* === PLAY-BTN-FIX === */
+#btn-play, .play-btn {
+  background: linear-gradient(180deg, #f6d365 0%, #d49b27 100%) !important;
+  color: #090d16 !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 20px rgba(229, 184, 75, 0.48) !important;
+}
+#btn-play:disabled { opacity: 0.6 !important; cursor: wait !important; }

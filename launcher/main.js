@@ -428,3 +428,81 @@ if (sRes.data && sRes.data.session && sRes.data.session.user) onLoggedIn(sRes.da
 await loadLiveManifest();
 await loadTopRuns();
 })();
+
+// === SOCIAL-AND-PLAY-COMPLETE ===
+(function() {
+  // 1. Einklappbarer Header für die Freundesliste
+  var fl = $("friend-list");
+  if (fl && !$("fl-toggle-head")) {
+    var flHead = mk("div");
+    flHead.id = "fl-toggle-head";
+    flHead.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:6px 4px;margin-top:4px;border-bottom:1px solid rgba(255,255,255,0.08);cursor:pointer;font-size:11.5px;font-weight:700;color:#ffe082;";
+    var flTitle = mk("span", "", "👥 FREUNDESLISTE");
+    var flArrow = mk("span", "", "▾");
+    flHead.append(flTitle, flArrow);
+    fl.parentNode.insertBefore(flHead, fl);
+
+    var flOpen = true;
+    flHead.onclick = function() {
+      flOpen = !flOpen;
+      fl.style.display = flOpen ? "flex" : "none";
+      flArrow.textContent = flOpen ? "▾" : "▸";
+    };
+  }
+
+  // 2. Feedback-Text unter "Freund hinzufügen"
+  var fMsg = $("friend-msg");
+  if (!fMsg && $("in-friend")) {
+    fMsg = mk("div");
+    fMsg.id = "friend-msg";
+    fMsg.style.cssText = "font-size:11.5px;min-height:16px;margin-top:2px;color:#ffe082;";
+    $("in-friend").parentNode.insertAdjacentElement("afterend", fMsg);
+  }
+
+  // 3. Freund hinzufügen mit echter Suche & Rückmeldung
+  if ($("btn-add-friend")) {
+    $("btn-add-friend").onclick = async function() {
+      var targetName = $("in-friend") ? $("in-friend").value.trim() : "";
+      if (!targetName) {
+        if (fMsg) { fMsg.style.color = "#f87171"; fMsg.textContent = "Bitte Spielernamen eingeben."; }
+        return;
+      }
+      if (!sb || !user) {
+        if (fMsg) { fMsg.style.color = "#f87171"; fMsg.textContent = "Bitte zuerst einloggen."; }
+        return;
+      }
+      if (fMsg) { fMsg.style.color = "#ffe082"; fMsg.textContent = "Suche Spieler..."; }
+
+      var pRes = await sb.from("profiles").select("id, username").ilike("username", targetName).maybeSingle();
+      if (pRes.error || !pRes.data) {
+        if (fMsg) { fMsg.style.color = "#f87171"; fMsg.textContent = "Spieler '" + targetName + "' existiert nicht."; }
+        return;
+      }
+      if (pRes.data.id === user.id) {
+        if (fMsg) { fMsg.style.color = "#f87171"; fMsg.textContent = "Du kannst dich nicht selbst hinzufügen."; }
+        return;
+      }
+
+      var ins = await sb.from("friendships").insert({ user_id: user.id, friend_id: pRes.data.id, status: "accepted" });
+      if (ins.error) {
+        if (fMsg) { fMsg.style.color = "#f87171"; fMsg.textContent = "Bereits in der Liste oder Fehler."; }
+      } else {
+        if ($("in-friend")) $("in-friend").value = "";
+        if (fMsg) { fMsg.style.color = "#10b981"; fMsg.textContent = "✔ " + pRes.data.username + " hinzugefügt!"; }
+        if (typeof loadFriends === "function") loadFriends();
+      }
+    };
+  }
+
+  // 4. Chat schließen Button absichern
+  if ($("chat-close")) {
+    $("chat-close").onclick = function() {
+      if ($("chat-panel")) $("chat-panel").classList.add("hidden");
+    };
+  }
+
+  // 5. Fallback-Download-URL setzen, falls manifest.json noch lädt
+  if (!activeDownloadUrl) {
+    activeDownloadUrl = "https://github.com";
+  }
+})();
