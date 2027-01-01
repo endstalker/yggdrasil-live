@@ -1,0 +1,48 @@
+{
+  "latestVersion": "1.2.1",
+  "downloadUrl": "https://github.com",
+  "heroBackground": "https://githubusercontent.com",
+  "hero": {
+    "tag": "◆ PRE-LAUNCH CHRONICLE • CHRONICLE 1.2.1",
+    "title": "THE CATACOMBS OF ROOTHEIM",
+    "desc": "Bridge the wait until the major 3D demo of Yggdrasil. Enter the sunken halls beneath the World Tree.",
+    "date": "Dec 31, 2026",
+    "fullArticle": "Master all 7 acts of the Catacombs of Rootheim, forge your armor, unlock rune talents, and claim a top spot in the global Hall of Fame!"
+  },
+  "announcements": [
+    {
+      "title": "Pre-Launch Mini-Game: Bridge the Wait",
+      "summary": "The Catacombs of Rootheim is our playable bridge until the official Unreal Engine 5 3D demo launches.",
+      "date": "Dec 31, 2026",
+      "fullArticle": "Play all 7 acts right now directly through the launcher and compete for the fastest speedrun time."
+    },
+    {
+      "title": "Realm Chronicle: The Umbra",
+      "summary": "A first look at the shadow-kin of Duskfen, their dual-dagger combat style, and the Perfect Parry mechanic.",
+      "date": "Dec 28, 2026",
+      "fullArticle": "Born in the mist of Duskfen, the Umbra rely on agility, shadow magic, and precise counter-strikes."
+    },
+    {
+      "title": "Blacksmithing & Rune Blessings",
+      "summary": "Gather iron ore and aether shards in the ruins to upgrade your gear and unlock 6 rune talents.",
+      "date": "Dec 24, 2026",
+      "fullArticle": "Visit the forge between acts to reinforce your weapons and armor."
+    }
+  ],
+  "completedUpdates": [
+    {
+      "changes": [
+        { "type": "NEW", "text": "Hall of Fame 2.0 & Top 3 Best Times" },
+        { "type": "NEW", "text": "Custom Game Install Folder Selection" },
+        { "type": "UI", "text": "Full English & German Launcher Support" }
+      ]
+    }
+  ],
+  "upcomingUpdates": [
+    {
+      "status": "In Progress",
+      "title": "Official 3D Demo (Unreal Engine 5)",
+      "desc": "Third-person sword combat, dodge roll & Hit-to-Learn skill progression"
+    }
+  ]
+}
