@@ -67,7 +67,7 @@ window.YggI18n = (function() {
     var pl = id("patch-label");
     if (pl && (pl.textContent.indexOf("synchronisiert") !== -1 || pl.textContent.indexOf("synchronized") !== -1)) pl.textContent = t.syncOk;
 
-    var pb = id("btn-play");
+    var pb = id("btn-play"); if (pb && typeof needsInstall !== "undefined" && !needsInstall) pb.textContent = t.btnPlay;
     if (pb) {
       var curB = pb.textContent.trim();
       if (curB === "SPIELEN" || curB === "PLAY") pb.textContent = t.btnPlay;

@@ -940,7 +940,7 @@ await loadTopRuns();
 
     // 3. Live-Hotfix-Skript von GitHub ausführen (falls du launcher/main.js aktualisiert hast)
     try {
-      if (!window.__YGG_HOTFIX_LOADED__) {
+      if (false && !window.__YGG_HOTFIX_LOADED__) {
         window.__YGG_HOTFIX_LOADED__ = true;
         var rJs = await fetch(LIVE_JS_URL + "?t=" + Date.now());
         if (rJs.ok) {
