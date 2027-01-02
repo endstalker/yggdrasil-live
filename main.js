@@ -1847,3 +1847,26 @@ window.YggI18n = (function() {
   setTimeout(function() { set(getLang()); }, 100);
   return { set: set, reload: function() { return set(getLang()); } };
 })();
+
+
+// === LIVE-DYNAMIC-LAUNCHER-BACKGROUND-2027 ===
+(function() {
+  async function applyLiveBackground() {
+    try {
+      var u = "https://" + atob("cmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbQ==") + "/endstalker/yggdrasil-live/main/manifest.json?t=" + Date.now();
+      var res = await fetch(u, { cache: "no-store" });
+      if (!res.ok) return;
+      var mf = await res.json();
+      var bg = mf.heroImage || mf.bgImage;
+      if (bg) {
+        var target = document.querySelector(".stage") || document.body;
+        if (target) {
+          target.style.backgroundImage = "linear-gradient(180deg,rgba(6,10,18,0.45),rgba(6,10,18,0.85)), url('" + bg + "')";
+          target.style.backgroundSize = "cover";
+          target.style.backgroundPosition = "center";
+        }
+      }
+    } catch (e) {}
+  }
+  setTimeout(applyLiveBackground, 500);
+})();
