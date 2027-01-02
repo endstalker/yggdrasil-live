@@ -1652,6 +1652,44 @@ document.addEventListener("mousedown", function(e) {
   }, 150);
 })();
 
+
+// === AUTOMATIC-LAUNCHER-SELF-UPDATE-TRIGGER-2027 ===
+(function() {
+  function isNewerVer(remoteV, localV) {
+    var r = String(remoteV || "0").replace(/^v/i, "").split(".").map(Number);
+    var l = String(localV || "0").replace(/^v/i, "").split(".").map(Number);
+    for (var i = 0; i < Math.max(r.length, l.length); i++) {
+      var rv = r[i] || 0, lv = l[i] || 0;
+      if (rv > lv) return true;
+      if (rv < lv) return false;
+    }
+    return false;
+  }
+
+  async function checkAndRunLauncherSelfUpdate() {
+    try {
+      var T = window.__TAURI__;
+      if (!T || !T.app || !T.core) return;
+      var localVer = await T.app.getVersion();
+      var ghHost = ["raw", "githubusercontent", "com"].join(".");
+      var url = "https://" + ghHost + "/endstalker/yggdrasil-live/main/manifest.json?t=" + Date.now();
+      var res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) return;
+      var mf = await res.json();
+      var remoteVer = mf.launcherVersion;
+      var setupUrl = mf.launcherSetupUrl || mf.launcherUrl;
+
+      if (remoteVer && setupUrl && isNewerVer(remoteVer, localVer)) {
+        var st = document.getElementById("sync-text") || document.querySelector(".status-text");
+        if (st) st.textContent = "🔄 Launcher-Update v" + remoteVer + " wird installiert...";
+        await T.core.invoke("self_update_launcher", { setupUrl: setupUrl });
+      }
+    } catch (e) {}
+  }
+
+  setTimeout(checkAndRunLauncherSelfUpdate, 2200);
+})();
+
 window.YggI18n = (function() {
   var BASE = ["https:/", "raw" + ".githubusercontent" + ".com", "endstalker", "yggdrasil-live", "main"].join("/");
   var URLS = { de: BASE + "/manifest.json", en: BASE + "/manifest_en.json" };
