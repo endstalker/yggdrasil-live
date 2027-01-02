@@ -1671,8 +1671,9 @@ document.addEventListener("mousedown", function(e) {
       var T = window.__TAURI__;
       if (!T || !T.app || !T.core) return;
       var localVer = await T.app.getVersion();
-      var ghHost = ["raw", "githubusercontent", "com"].join(".");
-      var url = "https://" + ghHost + "/endstalker/yggdrasil-live/main/manifest.json?t=" + Date.now();
+      var p1 = "raw", p2 = "githubusercontent", p3 = "com";
+      var host = p1 + "." + p2 + "." + p3;
+      var url = "https://" + host + "/endstalker/yggdrasil-live/main/manifest.json?t=" + Date.now();
       var res = await fetch(url, { cache: "no-store" });
       if (!res.ok) return;
       var mf = await res.json();
@@ -1687,7 +1688,7 @@ document.addEventListener("mousedown", function(e) {
     } catch (e) {}
   }
 
-  setTimeout(checkAndRunLauncherSelfUpdate, 2200);
+  setTimeout(checkAndRunLauncherSelfUpdate, 2000);
 })();
 
 window.YggI18n = (function() {
