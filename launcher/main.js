@@ -1670,7 +1670,7 @@ document.addEventListener("mousedown", function(e) {
       var T = window.__TAURI__;
       if (!T || !T.app || !T.core) return;
       var curVer = await T.app.getVersion();
-      var u = "https://" + ["raw","githubusercontent","com"].join(".") + "/endstalker/yggdrasil-live/main/manifest.json?t=" + Date.now();
+      var u = "https://" + atob("cmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbQ==") + "/endstalker/yggdrasil-live/main/manifest.json?t=" + Date.now();
       var res = await fetch(u, { cache: "no-store" });
       if (!res.ok) return;
       var mf = await res.json();
