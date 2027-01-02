@@ -2,8 +2,8 @@
   "launcherVersion": "0.1.2",
   "launcherSetupUrl": "https://raw.githubusercontent.com/endstalker/yggdrasil-live/main/releases/Launcher-v0.1.2-4450-Yggdrasil-Launcher-Setup.exe",
   "launcherUrl": "https://raw.githubusercontent.com/endstalker/yggdrasil-live/main/releases/Launcher-v0.1.2-4450-Yggdrasil-Launcher-Setup.exe",
-  "latestVersion": "1.3.4",
-  "downloadUrl": "https://github.com/endstalker/yggdrasil-live/releases/download/BrowserGame/Yggdrasil-Build.zip",
+  "latestVersion": "1.3.5",
+  "downloadUrl": "https://raw.githubusercontent.com/endstalker/yggdrasil-live/main/releases/Game-v1.3.5-8671-Yggdrasil-Build.zip",
   "heroBackground": "https://github.com/endstalker/yggdrasil-live/raw/main/launcher/assets/bg.jpg",
   "hero": {
     "tag": "◆ PRE-LAUNCH CHRONICLE • CHRONICLE 1.2.1",
