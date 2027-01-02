@@ -129,7 +129,7 @@ if ($("my-avatar")) $("my-avatar").onclick = openAvatarPicker;
 
 function renderSettings() {
   const de = curLang !== "en";
-  showModal(de ? "EINSTELLUNGEN" : "SETTINGS", "YGGDRASIL LAUNCHER • V1.2.1", "");
+  showModal(de ? "EINSTELLUNGEN" : "SETTINGS", "YGGDRASIL LAUNCHER • V0.1.1", "");
   const body = $("m-body");
   body.replaceChildren();
 
@@ -747,7 +747,7 @@ await loadTopRuns();
     if (typeof sb === "undefined" || !sb || typeof user === "undefined" || !user) return;
     var en = localStorage.getItem("yg_lang") === "en";
 
-    // 1. Eingehende ausstehende Anfragen prüfen -> Popup öffnen
+    // 1. Eingehende ausstehende Online prüfen -> Popup öffnen
     var incRes = await sb.from("friendships").select("*").eq("friend_id", user.id).eq("status", "pending");
     if (incRes.data && incRes.data.length) {
       for (var i = 0; i < incRes.data.length; i++) {
@@ -761,7 +761,7 @@ await loadTopRuns();
       }
     }
 
-    // 2. Eigene ausgehende "Ausstehend"-Anfragen ausgegraut in der Freundesliste anzeigen
+    // 2. Eigene ausgehende "Ausstehend"-Online ausgegraut in der Freundesliste anzeigen
     var outRes = await sb.from("friendships").select("*").eq("user_id", user.id).eq("status", "pending");
     var flBox = document.getElementById("friend-list") || document.querySelector(".friend-list");
     if (flBox && outRes.data) {
@@ -781,7 +781,7 @@ await loadTopRuns();
 }
   }
 
-  // Alle 3.5 Sekunden auf neue Freundschaftsanfragen & angenommene Einladungen prüfen
+  // Alle 3.5 Sekunden auf neue FreundschaftsOnline & angenommene Einladungen prüfen
   setInterval(window.refreshSocialStateNow, 3000);
   setTimeout(window.refreshSocialStateNow, 1000);
 })();
@@ -1538,9 +1538,7 @@ document.addEventListener("mousedown", function(e) {
     // Finde gezielt den rechten Inhalts-Container (nicht die linke Reiter-Leiste!)
     var targetPane = null;
     body.querySelectorAll("div").forEach(function(d) {
-      if (!targetPane && (d.textContent.indexOf("Runenklänge") !== -1 || d.textContent.indexOf("Rune UI") !== -1) && d.querySelectorAll("button").length <= 1) {
-        targetPane = d;
-      }
+      if (!targetPane && d.children.length === 0 && (d.textContent.indexOf("Runenklänge") !== -1 || d.textContent.indexOf("Rune UI") !== -1)) { targetPane = d.parentElement; }
     });
     if (!targetPane) return;
 
@@ -1581,13 +1579,42 @@ document.addEventListener("mousedown", function(e) {
     targetPane.innerHTML = "";
     targetPane.appendChild(wrap);
 
-    document.getElementById("sw-bgm").onclick = function() {
-      localStorage.setItem("yg_bgm", String(localStorage.getItem("yg_bgm") !== "true"));
-      wrap.remove(); enhanceAudioTabPreservingSidebar();
+    function updateSwitchVisual(swId, isOn) {
+      var sw = document.getElementById(swId);
+      if (!sw) return;
+      var lbl = sw.previousElementSibling;
+      var knob = sw.firstElementChild;
+      sw.style.background = isOn ? "linear-gradient(135deg,#f6d365,#d49b27)" : "#0b111e";
+      sw.style.border = isOn ? "1px solid #ffe082" : "1px solid #334155";
+      sw.style.boxShadow = isOn ? "0 0 12px rgba(229,184,75,0.45)" : "inset 0 2px 5px rgba(0,0,0,0.75)";
+      if (knob) {
+        knob.style.left = isOn ? "25px" : "3px";
+        knob.style.background = isOn ? "#090d16" : "#64748b";
+      }
+      if (lbl) {
+        lbl.textContent = isOn ? (en ? "ON" : "AN") : (en ? "OFF" : "AUS");
+        lbl.style.color = isOn ? "#ffe082" : "#64748b";
+      }
+    }
+    document.getElementById("sw-bgm").onclick = function(e) {
+      e.stopPropagation();
+      var next = localStorage.getItem("yg_bgm") !== "true";
+      localStorage.setItem("yg_bgm", String(next));
+      updateSwitchVisual("sw-bgm", next);
+      var v = Math.max(0, Math.min(1, parseFloat(localStorage.getItem("yg_vol") || "0.5")));
+      var T = window.__TAURI__;
+      if (T && T.core && typeof T.core.invoke === "function") {
+        T.core.invoke("set_audio_state", { bgmOn: next && v > 0.01, volume: v }).catch(function() {});
+      }
+      var m = document.getElementById("btn-mute");
+      var anyOn = (next || localStorage.getItem("yg_sfx") !== "false") && v > 0.01;
+      if (m) { m.textContent = anyOn ? "🔊" : "🔇"; }
     };
-    document.getElementById("sw-sfx").onclick = function() {
-      localStorage.setItem("yg_sfx", String(localStorage.getItem("yg_sfx") !== "true"));
-      wrap.remove(); enhanceAudioTabPreservingSidebar();
+    document.getElementById("sw-sfx").onclick = function(e) {
+      e.stopPropagation();
+      var next = localStorage.getItem("yg_sfx") !== "true";
+      localStorage.setItem("yg_sfx", String(next));
+      updateSwitchVisual("sw-sfx", next);
     };
     document.getElementById("rng-vol").oninput = function(ev) {
       var v = ev.target.value;
