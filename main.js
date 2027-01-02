@@ -1870,3 +1870,147 @@ window.YggI18n = (function() {
   }
   setTimeout(applyLiveBackground, 500);
 })();
+
+
+// === WINTER-THEME-AND-LAYOUT-SWITCHER-2027 ===
+(function() {
+  var snowCanvas = null;
+  var snowAnim = null;
+
+  function applyLauncherLayout(themeName) {
+    var mode = (themeName === "winter") ? "winter" : "classic";
+    localStorage.setItem("yg_layout_theme", mode);
+
+    var oldStyle = document.getElementById("yg-winter-theme-css");
+    var oldGarland = document.getElementById("yg-xmas-garland");
+    var oldHat = document.getElementById("yg-xmas-hat");
+
+    if (mode === "classic") {
+      if (oldStyle) oldStyle.remove();
+      if (oldGarland) oldGarland.remove();
+      if (oldHat) oldHat.remove();
+      if (snowAnim) { cancelAnimationFrame(snowAnim); snowAnim = null; }
+      if (snowCanvas) { snowCanvas.remove(); snowCanvas = null; }
+      return;
+    }
+
+    if (!oldStyle) {
+      oldStyle = document.createElement("style");
+      oldStyle.id = "yg-winter-theme-css";
+      oldStyle.textContent =
+        "@keyframes ygTwinkle { 0%,100% { opacity:0.45; transform:scale(0.92); } 50% { opacity:1; transform:scale(1.15); } }" +
+        "body, .app-shell { background: radial-gradient(circle at top, #0d2240 0%, #050b16 100%) !important; }" +
+        ".topbar { background: linear-gradient(180deg, rgba(11, 27, 52, 0.96), rgba(6, 15, 30, 0.98)) !important; border-bottom: 2px solid #7dd3fc !important; }" +
+        ".sidebar { background: linear-gradient(180deg, rgba(9, 22, 42, 0.94), rgba(5, 11, 22, 0.98)) !important; border-left: 1px solid rgba(186, 230, 253, 0.35) !important; }" +
+        ".brand-title, .nav-btn.active, .card-title, h1, h2, h3 { color: #f0f9ff !important; text-shadow: 0 0 14px rgba(125, 211, 252, 0.55) !important; }" +
+        ".nav-btn.active { border-bottom: 2px solid #f87171 !important; }" +
+        // Schneehauben & Eis-Kanten oben auf allen Karten!
+        ".news-card, .feed-box, .wisdom-box, .top-box, .auth-card { " +
+          "position: relative !important; " +
+          "background: linear-gradient(180deg, rgba(14, 31, 58, 0.88), rgba(7, 15, 30, 0.93)) !important; " +
+          "border: 1px solid rgba(186, 230, 253, 0.4) !important; " +
+          "border-top: 4px solid #f8fafc !important; " +
+          "box-shadow: 0 -2px 10px rgba(255, 255, 255, 0.35), 0 10px 28px rgba(2, 12, 27, 0.7) !important; " +
+        "}" +
+        ".news-card::before, .feed-box::before, .wisdom-box::before, .top-box::before { " +
+          "content: '❄ ❄ ❄'; position: absolute; top: -11px; right: 12px; font-size: 11px; color: #e0f2fe; " +
+          "text-shadow: 0 0 6px #38bdf8; pointer-events: none; letter-spacing: 4px; " +
+        "}" +
+        "#btn-play, .btn-gold-sm { " +
+          "background: linear-gradient(180deg, #bae6fd 0%, #0284c7 100%) !important; " +
+          "color: #04101d !important; border: 1.5px solid #ffffff !important; " +
+          "box-shadow: 0 0 22px rgba(125, 211, 252, 0.65) !important; " +
+        "}" +
+        ".avatar-ring, .avatar { border-color: #f87171 !important; box-shadow: 0 0 18px rgba(248, 113, 113, 0.55), 0 0 26px rgba(125, 211, 252, 0.45) !important; }" +
+        ".footer, footer { background: rgba(5, 11, 22, 0.96) !important; border-top: 1px solid rgba(186, 230, 253, 0.3) !important; }";
+      document.head.appendChild(oldStyle);
+    }
+
+    // Festliche Tannengirlande & glimmende Weihnachtslichter unter der Topbar
+    var topbar = document.querySelector(".topbar");
+    if (topbar && !oldGarland) {
+      var garland = document.createElement("div");
+      garland.id = "yg-xmas-garland";
+      garland.style.cssText = "position:fixed;top:54px;left:0;right:260px;height:18px;pointer-events:none;z-index:25;display:flex;justify-content:space-around;align-items:center;background:linear-gradient(180deg,rgba(6,78,59,0.55),transparent);border-top:2px dashed #15803d;";
+      var colors = ["#ef4444", "#facc15", "#38bdf8", "#4ade80", "#f472b6"];
+      var bulbs = "";
+      for (var b = 0; b < 22; b++) {
+        var col = colors[b % colors.length];
+        var delay = (b * 0.23).toFixed(2);
+        bulbs += '<span style="width:7px;height:10px;border-radius:50%;background:' + col + ';box-shadow:0 0 10px ' + col + ';animation:ygTwinkle 1.8s infinite ' + delay + 's;"></span>';
+      }
+      garland.innerHTML = bulbs;
+      document.body.appendChild(garland);
+    }
+
+    // Kleine Weihnachtsmütze auf den Profil-Avatar setzen
+    var av = document.querySelector(".avatar-ring, .avatar");
+    if (av && !oldHat) {
+      av.style.position = "relative";
+      av.style.overflow = "visible";
+      var hat = document.createElement("div");
+      hat.id = "yg-xmas-hat";
+      hat.textContent = "🎅";
+      hat.style.cssText = "position:absolute;top:-16px;right:-10px;font-size:26px;transform:rotate(18deg);pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,0.7));z-index:10;";
+      av.appendChild(hat);
+    }
+
+    // Dichter Schneefall
+    if (!snowCanvas) {
+      snowCanvas = document.createElement("canvas");
+      snowCanvas.id = "yg-snow-canvas";
+      snowCanvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:20;";
+      document.body.appendChild(snowCanvas);
+      var ctx = snowCanvas.getContext("2d");
+      var flakes = [];
+      for (var i = 0; i < 110; i++) {
+        flakes.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: 1.2 + Math.random() * 2.8,
+          vy: 0.45 + Math.random() * 1.25,
+          vx: (Math.random() - 0.5) * 0.65
+        });
+      }
+      function drawSnow() {
+        if (!snowCanvas) return;
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+        ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        ctx.fillStyle = "rgba(240, 249, 255, 0.85)";
+        for (var j = 0; j < flakes.length; j++) {
+          var f = flakes[j];
+          f.y += f.vy;
+          f.x += f.vx;
+          if (f.y > snowCanvas.height) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
+          if (f.x > snowCanvas.width) f.x = 0;
+          if (f.x < 0) f.x = snowCanvas.width;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        snowAnim = requestAnimationFrame(drawSnow);
+      }
+      drawSnow();
+    }
+  }
+
+  window.setYggdrasilLayout = applyLauncherLayout;
+
+  async function syncGlobalLayout() {
+    var localChoice = localStorage.getItem("yg_layout_theme");
+    if (localChoice) applyLauncherLayout(localChoice);
+    try {
+      var u = "https://" + atob("cmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbQ==") + "/endstalker/yggdrasil-live/main/manifest.json?t=" + Date.now();
+      var res = await fetch(u, { cache: "no-store" });
+      if (res.ok) {
+        var mf = await res.json();
+        if (mf.launcherTheme && !localStorage.getItem("yg_layout_user_override")) {
+          applyLauncherLayout(mf.launcherTheme);
+        }
+      }
+    } catch (e) {}
+  }
+
+  setTimeout(syncGlobalLayout, 400);
+})();
