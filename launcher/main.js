@@ -1668,8 +1668,7 @@ document.addEventListener("mousedown", function(e) {
   async function runLauncherUpdateCheck() {
     try {
       var T = window.__TAURI__;
-      if (!T || !T.app || !T.core) return;
-      var curVer = await T.app.getVersion();
+      if (!T || !T.core) return; var footTxt = document.body.innerText || ""; var mVer = footTxt.match(/Launcher v(\d+\.\d+\.\d+)/); var curVer = mVer ? mVer[1] : "0.1.1";
       var u = "https://" + atob("cmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbQ==") + "/endstalker/yggdrasil-live/main/manifest.json?t=" + Date.now();
       var res = await fetch(u, { cache: "no-store" });
       if (!res.ok) return;
