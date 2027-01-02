@@ -1655,40 +1655,36 @@ document.addEventListener("mousedown", function(e) {
 
 // === AUTOMATIC-LAUNCHER-SELF-UPDATE-TRIGGER-2027 ===
 (function() {
-  function isNewerVer(remoteV, localV) {
-    var r = String(remoteV || "0").replace(/^v/i, "").split(".").map(Number);
-    var l = String(localV || "0").replace(/^v/i, "").split(".").map(Number);
+  function isNewer(rem, loc) {
+    var r = String(rem || "0").replace(/^v/i, "").split(".").map(Number);
+    var l = String(loc || "0").replace(/^v/i, "").split(".").map(Number);
     for (var i = 0; i < Math.max(r.length, l.length); i++) {
-      var rv = r[i] || 0, lv = l[i] || 0;
-      if (rv > lv) return true;
-      if (rv < lv) return false;
+      if ((r[i] || 0) > (l[i] || 0)) return true;
+      if ((r[i] || 0) < (l[i] || 0)) return false;
     }
     return false;
   }
 
-  async function checkAndRunLauncherSelfUpdate() {
+  async function runLauncherUpdateCheck() {
     try {
       var T = window.__TAURI__;
       if (!T || !T.app || !T.core) return;
-      var localVer = await T.app.getVersion();
-      var p1 = "raw", p2 = "githubusercontent", p3 = "com";
-      var host = p1 + "." + p2 + "." + p3;
-      var url = "https://" + host + "/endstalker/yggdrasil-live/main/manifest.json?t=" + Date.now();
-      var res = await fetch(url, { cache: "no-store" });
+      var curVer = await T.app.getVersion();
+      var u = "https://" + ["raw","githubusercontent","com"].join(".") + "/endstalker/yggdrasil-live/main/manifest.json?t=" + Date.now();
+      var res = await fetch(u, { cache: "no-store" });
       if (!res.ok) return;
       var mf = await res.json();
-      var remoteVer = mf.launcherVersion;
-      var setupUrl = mf.launcherSetupUrl || mf.launcherUrl;
-
-      if (remoteVer && setupUrl && isNewerVer(remoteVer, localVer)) {
+      var remVer = mf.launcherVersion;
+      var exeUrl = mf.launcherSetupUrl || mf.launcherUrl;
+      if (remVer && exeUrl && isNewer(remVer, curVer)) {
         var st = document.getElementById("sync-text") || document.querySelector(".status-text");
-        if (st) st.textContent = "🔄 Launcher-Update v" + remoteVer + " wird installiert...";
-        await T.core.invoke("self_update_launcher", { setupUrl: setupUrl });
+        if (st) st.textContent = "🔄 Launcher-Update v" + remVer + " wird gestartet...";
+        await T.core.invoke("self_update_launcher", { setupUrl: exeUrl });
       }
     } catch (e) {}
   }
 
-  setTimeout(checkAndRunLauncherSelfUpdate, 2000);
+  setTimeout(runLauncherUpdateCheck, 1800);
 })();
 
 window.YggI18n = (function() {
